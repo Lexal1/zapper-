@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemy.tscn" id="1_base"]
+
+[node name="EnemyWhite" instance=ExtResource("1_base")]
+hp = 12
+points = 150
+outline = 2
+move = 0
+speed = 50.0
+fire = 4
+fire_rate = 1.8
+bullet_speed = 140.0
+bullet_count = 5
+spread = 0.3
+
+[node name="Sprite2D" parent="." index="0"]
+frame = 20

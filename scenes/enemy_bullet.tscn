@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/bullet.tscn" id="1_base"]
+
+[node name="EnemyBullet" groups=["enemy_bullets"] instance=ExtResource("1_base")]
+collision_mask = 1
+type = 1

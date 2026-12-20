@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://v8oux5c3qyi7"]
+
+[ext_resource type="PackedScene" uid="uid://cow8afirmlkae" path="res://scenes/enemy.tscn" id="1_base"]
+
+[node name="EnemyPurple" unique_id=437831742 instance=ExtResource("1_base")]
+points = 150
+outline = 2
+rams_player = true
+move = 3
+speed = 150.0
+hover_y = 120.0
+fire = 0
+
+[node name="Sprite2D" parent="." index="0" unique_id=537712695]
+frame = 21

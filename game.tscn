@@ -1,32 +1,46 @@
 [gd_scene format=3 uid="uid://d4kjnlbd04s04"]
 
-[ext_resource type="Script" uid="uid://cx3wpc0h5ij34" path="res://game.gd" id="1_7jktm"]
-[ext_resource type="Shader" uid="uid://cat3xg3u33f27" path="res://mode7.gdshader" id="1_fc0e3"]
-[ext_resource type="AudioStream" uid="uid://7tmjcsq3jdly" path="res://MassiveX.mp3" id="2_ryrav"]
-[ext_resource type="Texture2D" uid="uid://cydrcajfwpsu5" path="res://grass.png" id="3_feb5d"]
-[ext_resource type="PackedScene" uid="uid://bo1dp4gmjgg8e" path="res://player.tscn" id="5_7jktm"]
+[ext_resource type="Script" uid="uid://cx3wpc0h5ij34" path="res://scripts/game.gd" id="1_7jktm"]
+[ext_resource type="Shader" uid="uid://cat3xg3u33f27" path="res://scripts/mode7.gdshader" id="1_fc0e3"]
+[ext_resource type="AudioStream" uid="uid://7tmjcsq3jdly" path="res://assets/MassiveX.mp3" id="2_ryrav"]
+[ext_resource type="Texture2D" uid="uid://cydrcajfwpsu5" path="res://assets/grass.png" id="3_feb5d"]
+[ext_resource type="PackedScene" uid="uid://bo1dp4gmjgg8e" path="res://scenes/player.tscn" id="5_7jktm"]
+[ext_resource type="Script" uid="uid://d3n6s3jdxux22" path="res://scripts/wave_runner.gd" id="6_runner"]
+[ext_resource type="Resource" uid="uid://01n5dg5h27ea" path="res://levels/level_1.tres" id="7_level"]
+[ext_resource type="Shader" uid="uid://dscfvmtpjsp4u" path="res://scripts/snes_filter.gdshader" id="8_snes"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_g4v7s"]
 shader = ExtResource("1_fc0e3")
-shader_parameter/TRANSFORM = Projection(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
+shader_parameter/TRANSFORM_X = Vector2(1, 0)
+shader_parameter/TRANSFORM_Y = Vector2(0, 1)
+shader_parameter/TRANSFORM_ORIGIN = Vector2(0, 0)
 shader_parameter/DEPTH = Vector2(0, 0)
 shader_parameter/REPEAT_X = true
-shader_parameter/REPEAT_Y = false
+shader_parameter/REPEAT_Y = true
+shader_parameter/FOG = 0.6
 shader_parameter/FLIP = false
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_snes"]
+shader = ExtResource("8_snes")
+shader_parameter/pixel_size = 1.0
+shader_parameter/color_levels = 32.0
+shader_parameter/psx_dither = true
+shader_parameter/dither_strength = 2.0
+shader_parameter/scanlines = 0.0
 
 [sub_resource type="Animation" id="Animation_ryrav"]
 length = 0.001
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("SubViewportContainer:material:shader_parameter/TRANSFORM")
+tracks/0/path = NodePath("SubViewportContainer:material:shader_parameter/TRANSFORM_Y")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Projection(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)]
+"values": [Vector2(0, 1)]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -47,14 +61,14 @@ length = 2.5000000000000004
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("SubViewportContainer:material:shader_parameter/TRANSFORM")
+tracks/0/path = NodePath("SubViewportContainer:material:shader_parameter/TRANSFORM_Y")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
 "times": PackedFloat32Array(0, 2.5),
 "transitions": PackedFloat32Array(-2, 1),
 "update": 0,
-"values": [Projection(1, 0, 0, 0, 0, 3, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1), Projection(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)]
+"values": [Vector2(0, 3), Vector2(0, 1)]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -89,14 +103,14 @@ length = 2.5000000000000004
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("SubViewportContainer:material:shader_parameter/TRANSFORM")
+tracks/0/path = NodePath("SubViewportContainer:material:shader_parameter/TRANSFORM_Y")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
 "times": PackedFloat32Array(0, 2.5),
 "transitions": PackedFloat32Array(-2, 1),
 "update": 0,
-"values": [Projection(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1), Projection(1, 0, 0, 0, 0, 3, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)]
+"values": [Vector2(0, 1), Vector2(0, 3)]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -132,7 +146,7 @@ _data = {
 &"tomode": SubResource("Animation_j5wjh")
 }
 
-[node name="Game" type="Node2D" unique_id=1220258468]
+[node name="Game" type="Node2D" unique_id=1220258468 groups=["game"]]
 texture_filter = 1
 script = ExtResource("1_7jktm")
 
@@ -170,7 +184,7 @@ offset_bottom = 40.0
 disable_3d = true
 handle_input_locally = false
 snap_2d_transforms_to_pixel = true
-size = Vector2i(640, 480)
+size = Vector2i(640, 512)
 render_target_update_mode = 4
 
 [node name="Parallax2D" type="Parallax2D" parent="SubViewportContainer/SubViewport" unique_id=1616449989]
@@ -188,8 +202,64 @@ centered = false
 [node name="Player" parent="." unique_id=1065898688 instance=ExtResource("5_7jktm")]
 position = Vector2(300, 400)
 
+[node name="WaveRunner" type="Node" parent="." unique_id=1600955345]
+script = ExtResource("6_runner")
+level = ExtResource("7_level")
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1078102302]
+
+[node name="Score" type="Label" parent="HUD" unique_id=92040039]
+offset_left = 10.0
+offset_top = 6.0
+theme_override_colors/font_outline_color = Color(0.0627, 0.0627, 0.1882, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "SCORE 0"
+
+[node name="Lives" type="Label" parent="HUD" unique_id=1377672078]
+offset_left = 10.0
+offset_top = 30.0
+theme_override_colors/font_outline_color = Color(0.0627, 0.0627, 0.1882, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "LIVES 3"
+
+[node name="Banner" type="Label" parent="HUD" unique_id=1898332332]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -40.0
+offset_right = 200.0
+offset_bottom = 40.0
+theme_override_colors/font_outline_color = Color(0.0627, 0.0627, 0.1882, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 32
+text = "WAVE 1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SNESFilter" type="CanvasLayer" parent="." unique_id=390492427]
+layer = 10
+visible = false
+
+[node name="Screen" type="ColorRect" parent="SNESFilter" unique_id=1684365602]
+material = SubResource("ShaderMaterial_snes")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=145239991]
 libraries/ = SubResource("AnimationLibrary_vef74")
 
 [connection signal="mode_changed" from="." to="Player" method="_on_game_mode_changed"]
 [connection signal="mode_changing" from="." to="Player" method="_on_game_mode_changing"]
+[connection signal="hit_taken" from="Player" to="." method="_on_player_hit_taken"]
+[connection signal="level_finished" from="WaveRunner" to="." method="_on_wave_runner_level_finished"]
+[connection signal="wave_started" from="WaveRunner" to="." method="_on_wave_runner_wave_started"]

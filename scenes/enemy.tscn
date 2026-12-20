@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://cow8afirmlkae"]
+
+[ext_resource type="Script" uid="uid://br3py4g3feu00" path="res://scripts/enemy.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://cquq7fyyn1poi" path="res://assets/zapper!.png" id="2_sheet"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_e"]
+radius = 8.0
+
+[node name="Enemy" type="Area2D" unique_id=192713319 groups=["enemies"]]
+scale = Vector2(2, 2)
+collision_layer = 2
+script = ExtResource("1_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=537712695]
+texture = ExtResource("2_sheet")
+hframes = 10
+vframes = 10
+frame = 22
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1303369722]
+shape = SubResource("CircleShape2D_e")

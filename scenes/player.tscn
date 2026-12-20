@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://bo1dp4gmjgg8e"]
+
+[ext_resource type="Script" uid="uid://crxi7uwg2jm8y" path="res://scripts/player.gd" id="1_g2els"]
+[ext_resource type="Texture2D" uid="uid://cquq7fyyn1poi" path="res://assets/zapper!.png" id="2_qhqgy"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_hitbox"]
+radius = 3.0
+
+[node name="Player" type="CharacterBody2D" unique_id=1065898688 groups=["player"]]
+z_index = 9
+scale = Vector2(2, 2)
+script = ExtResource("1_g2els")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1333529097]
+texture = ExtResource("2_qhqgy")
+hframes = 10
+vframes = 10
+frame = 1
+
+[node name="Hitbox" type="ColorRect" parent="." unique_id=338798085]
+offset_left = -2.0
+offset_top = -2.0
+offset_right = 2.0
+offset_bottom = 2.0
+mouse_filter = 2
+
+[node name="DashTimer" type="Timer" parent="." unique_id=696719160]
+wait_time = 0.1
+one_shot = true
+
+[node name="DashCooldown" type="Timer" parent="DashTimer" unique_id=1073313984]
+
+[node name="Collision" type="CollisionShape2D" parent="." unique_id=1934327173]
+shape = SubResource("CircleShape2D_hitbox")
+
+[connection signal="timeout" from="DashTimer" to="." method="_on_dash_timer_timeout"]

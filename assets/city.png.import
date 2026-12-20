@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cquq7fyyn1poi"
-path="res://.godot/imported/zapper!.png-a7ced6ea71873cc3c36668b7fa143ede.ctex"
+uid="uid://de5tfaos2u12w"
+path="res://.godot/imported/city.png-02b383d5b5b6aa591b88e70ba700cd66.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://zapper!.png"
-dest_files=["res://.godot/imported/zapper!.png-a7ced6ea71873cc3c36668b7fa143ede.ctex"]
+source_file="res://assets/city.png"
+dest_files=["res://.godot/imported/city.png-02b383d5b5b6aa591b88e70ba700cd66.ctex"]
 
 [params]
 

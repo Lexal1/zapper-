@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/bullet.tscn" id="1_base"]
+
+[node name="PlayerBullet" instance=ExtResource("1_base")]
+z_index = 8
+collision_mask = 2
+type = 2
+spin_speed = 20.0

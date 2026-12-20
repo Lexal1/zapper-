@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://bs8jlotp4sgmr"]
+
+[ext_resource type="PackedScene" uid="uid://cow8afirmlkae" path="res://scenes/enemy.tscn" id="1_base"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_boss"]
+radius = 16.0
+
+[node name="Boss" unique_id=567014649 instance=ExtResource("1_base")]
+scale = Vector2(3, 3)
+hp = 120
+points = 5000
+outline = 2
+is_boss = true
+move = 2
+speed = 60.0
+sine_width = 200.0
+fire = 3
+fire_rate = 0.1
+bullet_speed = 160.0
+bullet_count = 3
+
+[node name="Sprite2D" parent="." index="0" unique_id=537712695]
+hframes = 1
+vframes = 1
+frame = 0
+region_enabled = true
+region_rect = Rect2(0, 144, 48, 48)
+
+[node name="CollisionShape2D" parent="." index="1" unique_id=1303369722]
+shape = SubResource("CircleShape2D_boss")

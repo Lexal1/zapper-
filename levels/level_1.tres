@@ -1,0 +1,107 @@
+[gd_resource type="Resource" script_class="Level" format=3 uid="uid://01n5dg5h27ea"]
+
+[ext_resource type="Script" uid="uid://hwnayaeos4fp" path="res://scripts/level.gd" id="1_level"]
+[ext_resource type="Script" uid="uid://yss8l4pimt61" path="res://scripts/wave.gd" id="2_wave"]
+[ext_resource type="Script" uid="uid://cvxv50fb3rlhc" path="res://scripts/spawn_event.gd" id="3_event"]
+[ext_resource type="PackedScene" uid="uid://bs8jlotp4sgmr" path="res://scenes/boss.tscn" id="boss"]
+[ext_resource type="PackedScene" uid="uid://v8oux5c3qyi7" path="res://scenes/enemy_purple.tscn" id="purple"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_white.tscn" id="white"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_mode7.tscn" id="mode7"]
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("3_event")
+enemy = ExtResource("purple")
+count = 5
+interval = 1.0
+x = 0.2
+x_step = 0.15
+
+[sub_resource type="Resource" id="w1"]
+script = ExtResource("2_wave")
+events = Array[ExtResource("3_event")]([SubResource("e1")])
+
+[sub_resource type="Resource" id="e2"]
+script = ExtResource("3_event")
+enemy = ExtResource("purple")
+count = 4
+interval = 0.5
+x = 0.25
+x_step = 0.1499999999999999
+
+[sub_resource type="Resource" id="e3"]
+script = ExtResource("3_event")
+enemy = ExtResource("purple")
+count = 4
+interval = 0.5
+x = 0.75
+x_step = -0.15000000000000002
+
+[sub_resource type="Resource" id="e4"]
+script = ExtResource("3_event")
+enemy = ExtResource("white")
+delay = 2.0
+count = 2
+interval = 1.0
+
+[sub_resource type="Resource" id="w2"]
+script = ExtResource("2_wave")
+events = Array[ExtResource("3_event")]([SubResource("e2"), SubResource("e3"), SubResource("e4")])
+
+[sub_resource type="Resource" id="e5"]
+script = ExtResource("3_event")
+enemy = ExtResource("purple")
+count = 8
+interval = 0.25
+x = 0.1
+x_step = 0.1
+
+[sub_resource type="Resource" id="e6"]
+script = ExtResource("3_event")
+enemy = ExtResource("white")
+delay = 1.5
+x = 0.3
+
+[sub_resource type="Resource" id="e7"]
+script = ExtResource("3_event")
+enemy = ExtResource("purple")
+delay = 1.5
+count = 5
+x = 0.7
+
+[sub_resource type="Resource" id="w3"]
+script = ExtResource("2_wave")
+events = Array[ExtResource("3_event")]([SubResource("e5"), SubResource("e6"), SubResource("e7")])
+
+[sub_resource type="Resource" id="m1"]
+script = ExtResource("3_event")
+enemy = ExtResource("mode7")
+count = 5
+interval = 0.8
+x = 0.3
+x_step = 0.1
+
+[sub_resource type="Resource" id="m2"]
+script = ExtResource("3_event")
+enemy = ExtResource("mode7")
+delay = 3.0
+count = 5
+interval = 0.8
+x = 0.7
+x_step = -0.1
+
+[sub_resource type="Resource" id="wm7"]
+script = ExtResource("2_wave")
+events = Array[ExtResource("3_event")]([SubResource("m1"), SubResource("m2")])
+mode7 = true
+
+[sub_resource type="Resource" id="e8"]
+script = ExtResource("3_event")
+enemy = ExtResource("boss")
+
+[sub_resource type="Resource" id="w4"]
+script = ExtResource("2_wave")
+events = Array[ExtResource("3_event")]([SubResource("e8")])
+
+[resource]
+script = ExtResource("1_level")
+waves = Array[ExtResource("2_wave")]([SubResource("w1"), SubResource("w2"), SubResource("w3"), SubResource("wm7"), SubResource("w4")])
