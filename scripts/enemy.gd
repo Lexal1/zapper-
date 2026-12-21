@@ -35,6 +35,7 @@ var fire_timer := 0.0
 var start_x := 0.0
 var dive_timer := 0.0
 var dive_velocity := Vector2.ZERO
+var alt := 0.0 ## Mode 7 altitude (see game.gd); set by the wave runner.
 var aim_angle := 0.0 ## DIVE: smooth facing; the sprite shows it snapped by rotation_step.
 
 @onready var sprite: Sprite2D = $Sprite2D
@@ -93,7 +94,7 @@ func shoot() -> void:
 		Fire.AIMED:
 			var player := get_player()
 			if player:
-				fan(global_position.angle_to_point(player.global_position))
+				fan(global_position.angle_to_point(player.global_position), player)
 		Fire.SPREAD:
 			fan(PI / 2) # straight down
 		Fire.RING:
@@ -104,15 +105,20 @@ func shoot() -> void:
 				spawn_bullet(t * 2.5 + i * TAU / bullet_count)
 
 
-func fan(center: float) -> void:
+func fan(center: float, target: Node2D = null) -> void:
 	for i in bullet_count:
-		spawn_bullet(center + (i - (bullet_count - 1) / 2.0) * spread)
+		spawn_bullet(center + (i - (bullet_count - 1) / 2.0) * spread, target)
 
 
-func spawn_bullet(angle: float) -> void:
+## target: also climb/dive to reach its altitude by the time the shot gets there (mode 7).
+func spawn_bullet(angle: float, target: Node2D = null) -> void:
 	var b: Bullet = bullet_scene.instantiate()
 	b.global_position = global_position
 	b.velocity = Vector2.from_angle(angle) * bullet_speed
+	b.alt = alt
+	if target and target.get("alt") != null:
+		var travel_time := global_position.distance_to(target.global_position) / bullet_speed
+		b.alt_velocity = (target.alt - alt) / maxf(travel_time, 0.1)
 	get_tree().current_scene.add_child(b)
 
 
@@ -135,6 +141,6 @@ func damage(amount: int, type: Bullet.Type) -> void:
 
 
 func _on_body_entered(body: Node) -> void: # rammed the player
-	if rams_player and body.has_method("hit"):
+	if rams_player and body.has_method("hit") and Bullet.same_height(self, body):
 		body.hit()
 		queue_free()

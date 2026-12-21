@@ -12,6 +12,7 @@ func gamemode(mode := false):
 	if mode == current_mode or transitioning:
 		return
 	transitioning = true
+	mode7_target = mode
 	animation_player.play("tomode" if mode else "tobase")
 	create_tween().tween_property(self, "mode7_blend", 1.0 if mode else 0.0,
 		animation_player.current_animation_length) \
@@ -36,6 +37,11 @@ func mid_transition() -> void:
 # visuals are projected: things near the top of the playfield are far down the
 # track (small, near the horizon) and grow as they come at you; the view pans to
 # follow the ship sideways and the course bends left and right.
+#
+# Height: in mode 7, logical y only means distance down the track, so everything
+# also has an `alt` (altitude, in pixels at the ship's distance). The ship stays at
+# near_y and flies up/down by changing alt, so it can reach any part of the screen.
+# Hits also need matching altitude (see Bullet.same_height).
 
 const CENTER_X := 320.0 ## Floor's horizontal centre (vanishing point).
 const FLOOR_HEIGHT := 512.0 ## SubViewport height; must match game.tscn.
@@ -51,6 +57,7 @@ const SPAWN_Y := -30.0 ## Logical row enemies spawn on (the far end of the track
 @export_group("")
 
 var mode7_blend := 0.0 ## 0 = top-down, 1 = full mode 7. Tweened during the transition.
+var mode7_target := false ## Mode we're in or heading to (current_mode only flips once the transition ends).
 var camera_x := CENTER_X
 var curve := 0.0
 var curve_t := 0.0
@@ -81,15 +88,27 @@ func curve_shift(screen_y: float) -> float:
 	return -curve * bend * bend * w * CENTER_X
 
 
-## Logical position -> (screen x, screen y, draw scale), blended by mode7_blend.
-func project(p: Vector2) -> Vector3:
+## Logical position + altitude -> (screen x, screen y, draw scale), blended by mode7_blend.
+func project(p: Vector2, alt := 0.0) -> Vector3:
 	if mode7_blend <= 0.0:
-		return Vector3(p.x, p.y, 1.0)
+		return Vector3(p.x, p.y - alt, 1.0)
 	var depth := pow(far_depth, (near_y - p.y) / (near_y - SPAWN_Y)) # 1 at near_y, far_depth at spawn
 	var s := 1.0 / depth
-	var sy := horizon_y() + (near_y - horizon_y()) * s
-	var sx := CENTER_X + (p.x - camera_x) * s + curve_shift(sy)
-	return Vector3(lerpf(p.x, sx, mode7_blend), lerpf(p.y, sy, mode7_blend), lerpf(1.0, s, mode7_blend))
+	var ground_y := horizon_y() + (near_y - horizon_y()) * s # the course bends along the ground
+	var sy := horizon_y() + (near_y - horizon_y() - alt) * s
+	var sx := CENTER_X + (p.x - camera_x) * s + curve_shift(ground_y)
+	return Vector3(lerpf(p.x, sx, mode7_blend), lerpf(p.y - alt, sy, mode7_blend), lerpf(1.0, s, mode7_blend))
+
+
+## Altitude that puts something at this screen row when it's at the ship's distance.
+func alt_for_screen_y(screen_y: float) -> float:
+	return near_y - screen_y
+
+
+## Spawn height (0 = bottom of the screen, 1 = top) -> altitude.
+func height_to_alt(height: float) -> float:
+	var screen_h := get_viewport_rect().size.y
+	return alt_for_screen_y(lerpf(screen_h - 24.0, 24.0, height))
 
 
 func update_mode7(delta: float) -> void:
@@ -113,7 +132,8 @@ func update_mode7(delta: float) -> void:
 ## Moves and scales a node's visuals to its projected spot; the node itself (and
 ## its collision shape) stays at its logical position.
 func place_visuals(node: Node2D) -> void:
-	var p := project(node.global_position)
+	var alt = node.get("alt")
+	var p := project(node.global_position, alt if alt != null else 0.0)
 	var offset := (Vector2(p.x, p.y) - node.global_position) / node.global_scale
 	for visual_name in ["Sprite2D", "Hitbox"]:
 		var visual = node.get_node_or_null(visual_name)

@@ -13,8 +13,6 @@ const ROTATION_SPEED = 1.0 # Adjust for smoother/faster rotation
 @export var roll_time := 0.3 ## How long the dash barrel roll lasts.
 @export var roll_distance := 60.0 ## Extra sideways pixels a dash roll carries you, on top of normal movement.
 @export var bank_angle := deg_to_rad(30) ## Mode 7: how far the ship banks when strafing.
-@export var mode7_top := 310.0 ## Mode 7: highest the ship can fly (logical y). Keeps it low, chase-view style.
-@export var mode7_bottom := 436.0 ## Mode 7: lowest the ship can fly (logical y).
 
 signal hit_taken
 
@@ -34,6 +32,8 @@ var leave_speed := 0.0
 var tilt := 0.0 ## Smooth bank angle; the sprite shows it snapped to fixed steps.
 var roll := 0.0 ## Time left in the current dash roll.
 var roll_dir := 1.0 ## 1 = rolling right, -1 = rolling left.
+var alt := 0.0 ## Mode 7 altitude. Up/down changes this instead of y, so the ship can fly anywhere on screen.
+var flying := false ## True while up/down drives altitude (mode 7 and its transitions).
 
 ## Frames of a roll to the right: bank right, underside, bank left. Reversed for left.
 const ROLL_FRAMES := [2, 3, 0]
@@ -81,19 +81,32 @@ func _physics_process(delta: float) -> void:
 			spin = roll_eased * TAU * roll_dir
 		sprite.rotation = snappedf(tilt + spin, rotation_step)
 
+	var game := get_parent()
+	var screen := get_viewport_rect().size
+	# Entering mode 7: move the ship to the chase distance and turn its screen height
+	# into altitude, so it doesn't jump. Back in top-down: turn altitude back into y.
+	if game.mode7_target and not flying:
+		flying = true
+		alt += game.near_y - position.y
+		position.y = game.near_y
+	elif flying and not game.mode7_target and game.mode7_blend == 0.0:
+		flying = false
+		position.y -= alt
+		alt = 0.0
+
 	velocity = direction.normalized() * SPEED
+	if flying:
+		alt = clampf(alt - velocity.y * delta, game.alt_for_screen_y(screen.y - 24.0), game.alt_for_screen_y(24.0))
+		velocity.y = 0.0
 	if roll > 0.0:
 		# Sine ease-in-out: speeds up, peaks mid-roll, glides back to normal speed.
 		# This is the derivative of roll_distance * roll_eased, so the roll covers exactly roll_distance.
 		var t := 1.0 - roll / roll_time
 		velocity.x += roll_dir * roll_distance * PI * 0.5 * sin(t * PI) / roll_time
 	move_and_slide()
-	var screen := get_viewport_rect().size
-	# In mode 7 the ship is held in a low band near the camera (eased in during the transition).
-	var blend: float = get_parent().mode7_blend
-	var top := lerpf(24.0, mode7_top, blend)
-	var bottom := lerpf(screen.y - 24.0, mode7_bottom, blend)
-	position = position.clamp(Vector2(24, top), Vector2(screen.x - 24, bottom))
+	position.x = clampf(position.x, 24, screen.x - 24)
+	if not flying:
+		position.y = clampf(position.y, 24, screen.y - 24)
 
 	shot_cooldown -= delta
 	if Input.is_action_pressed("1") and shot_cooldown <= 0.0:
@@ -102,6 +115,7 @@ func _physics_process(delta: float) -> void:
 			var shot: Bullet = shot_scene.instantiate()
 			shot.type = bullet_type
 			shot.add_to_group("player_bullets")
+			shot.alt = alt
 			shot.velocity = Vector2.UP * shot_speed
 			shot.global_position = global_position + Vector2(side, -20)
 			get_parent().add_child(shot)

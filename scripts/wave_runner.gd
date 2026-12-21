@@ -73,6 +73,9 @@ func play_event(e: SpawnEvent, mode7: bool) -> void:
 			enemy.free()
 			return
 		enemy.position = Vector2(clampf(e.x + e.x_step * k, 0.0, 1.0) * width, -30)
+		var game := get_tree().get_first_node_in_group("game")
+		if mode7 and game:
+			enemy.set("alt", game.height_to_alt(clampf(e.height + e.height_step * k, 0.0, 1.0)))
 		spawn_parent.add_child(enemy)
 		await wait(e.interval)
 
