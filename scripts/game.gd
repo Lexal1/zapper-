@@ -138,8 +138,8 @@ func place_visuals(node: Node2D) -> void:
 
 @export var background_stop_time := 2.5 ## Seconds for the ground to slow to a stop on game over.
 
-const BOSS_EXPLODE := preload("res://assets/BldgExplode.wav")
-const STAGE_CLEAR := preload("res://assets/13 Stage Clear.mp3")
+const BOSS_EXPLODE := preload("uid://cx2fnao6f4vlx")
+const STAGE_CLEAR := preload("uid://dyd7y2c4ro4cr")
 
 @onready var music: AudioStreamPlayer = $Music
 var explode_sfx: AudioStreamPlayer
