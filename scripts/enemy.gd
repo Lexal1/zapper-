@@ -9,11 +9,13 @@ enum Fire { NONE, AIMED, RING, SPIRAL, SPREAD }
 enum View { TOP_DOWN, MODE7 }
 
 @export var view := View.TOP_DOWN ## Which view this enemy belongs to. Waves only spawn enemies of their own view.
-@export var hp := 6
+@export var hp := 6.0
 @export var points := 100
-@export var outline := Bullet.Outline.NONE ## Bullet types effective against this outline do extra damage.
+@export var outline := Bullet.Outline.NONE ## Bullet types effective against this outline do extra damage. Also the colour of powerup it drops.
 @export var rams_player := false ## Hurts the player on contact, destroying itself.
 @export var is_boss := false ## Killing it ends the stage (music stops, explosion, stage clear).
+@export_range(0.0, 1.0) var drop_chance := 0.25 ## Chance to drop a powerup matching its outline when shot down. No outline = no drop.
+@export var powerup_scene: PackedScene = preload("res://scenes/powerup.tscn")
 @export_group("Movement")
 @export var move := Move.SINE
 @export var speed := 90.0
@@ -25,6 +27,7 @@ enum View { TOP_DOWN, MODE7 }
 @export_group("Firing")
 @export var fire := Fire.AIMED
 @export var bullet_scene: PackedScene = preload("res://scenes/enemy_bullet.tscn")
+@export var bullet_type := Bullet.Type.BLUE ## Colour of its shots; decides what the player's shots combine into.
 @export var fire_rate := 1.5 ## Seconds between volleys.
 @export var bullet_speed := 180.0
 @export var bullet_count := 1 ## AIMED/SPREAD: shots per volley. RING/SPIRAL: arms.
@@ -39,6 +42,7 @@ var alt := 0.0 ## Mode 7 altitude (see game.gd); set by the wave runner.
 var aim_angle := 0.0 ## DIVE: smooth facing; the sprite shows it snapped by rotation_step.
 
 @onready var sprite: Sprite2D = $Sprite2D
+@onready var game := get_tree().get_first_node_in_group("game")
 
 
 func _ready() -> void:
@@ -48,6 +52,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var mode7: bool = view == View.MODE7 and game != null
+	if mode7:
+		delta *= game.track_speed # braking
 	t += delta
 	match move:
 		Move.STRAIGHT:
@@ -64,6 +71,15 @@ func _physics_process(delta: float) -> void:
 	if not get_viewport_rect().grow(60).has_point(position) and position.y > 0.0:
 		queue_free() # flew off screen
 		return
+	if mode7:
+		if game.is_past_camera(position.y):
+			queue_free() # flew past the ship
+			return
+		# Heights can line up after the first touch, so keep checking.
+		for body in get_overlapping_bodies():
+			_on_body_entered(body)
+		if position.y > game.near_y * 0.6:
+			return # too close for a fair shot
 
 	fire_timer -= delta
 	if fire != Fire.NONE and fire_timer <= 0.0 and position.y > 0.0:
@@ -90,6 +106,7 @@ func dive(delta: float) -> void:
 
 
 func shoot() -> void:
+	get_tree().call_group("game", "enemy_shot")
 	match fire:
 		Fire.AIMED:
 			var player := get_player()
@@ -113,6 +130,7 @@ func fan(center: float, target: Node2D = null) -> void:
 ## target: also climb/dive to reach its altitude by the time the shot gets there (mode 7).
 func spawn_bullet(angle: float, target: Node2D = null) -> void:
 	var b: Bullet = bullet_scene.instantiate()
+	b.type = bullet_type
 	b.global_position = global_position
 	b.velocity = Vector2.from_angle(angle) * bullet_speed
 	b.alt = alt
@@ -126,7 +144,7 @@ func get_player() -> Node2D:
 	return get_tree().get_first_node_in_group("player") as Node2D
 
 
-func damage(amount: int, type: Bullet.Type) -> void:
+func damage(amount: float, type: Bullet.Type) -> void:
 	if hp <= 0:
 		return # already dying this frame
 	hp -= Bullet.damage_against(type, amount, outline)
@@ -135,12 +153,26 @@ func damage(amount: int, type: Bullet.Type) -> void:
 	if hp <= 0:
 		get_tree().call_group("game", "add_score", points)
 		died.emit()
+		if outline != Bullet.Outline.NONE and randf() < drop_chance:
+			drop_powerup()
 		if is_boss:
 			get_tree().call_group("game", "boss_defeated")
+		else:
+			get_tree().call_group("game", "enemy_killed")
 		queue_free()
 
 
+func drop_powerup() -> void:
+	var powerup: Powerup = powerup_scene.instantiate()
+	powerup.type = Bullet.Type[Bullet.Outline.find_key(outline)] # same colour names in both enums
+	powerup.position = position
+	powerup.alt = alt
+	get_parent().add_child.call_deferred(powerup) # deferred: we're inside a physics callback
+
+
 func _on_body_entered(body: Node) -> void: # rammed the player
+	if is_queued_for_deletion():
+		return
 	if rams_player and body.has_method("hit") and Bullet.same_height(self, body):
 		body.hit()
 		queue_free()

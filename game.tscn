@@ -2,12 +2,18 @@
 
 [ext_resource type="Script" uid="uid://cx3wpc0h5ij34" path="res://scripts/game.gd" id="1_7jktm"]
 [ext_resource type="Shader" uid="uid://cat3xg3u33f27" path="res://scripts/mode7.gdshader" id="1_fc0e3"]
-[ext_resource type="AudioStream" uid="uid://7tmjcsq3jdly" path="res://assets/MassiveX.mp3" id="2_ryrav"]
+[ext_resource type="AudioStream" uid="uid://7tmjcsq3jdly" path="res://assets/audio/MassiveX.mp3" id="2_ryrav"]
 [ext_resource type="Texture2D" uid="uid://cydrcajfwpsu5" path="res://assets/grass.png" id="3_feb5d"]
 [ext_resource type="PackedScene" uid="uid://bo1dp4gmjgg8e" path="res://scenes/player.tscn" id="5_7jktm"]
 [ext_resource type="Script" uid="uid://d3n6s3jdxux22" path="res://scripts/wave_runner.gd" id="6_runner"]
 [ext_resource type="Resource" uid="uid://01n5dg5h27ea" path="res://levels/level_1.tres" id="7_level"]
 [ext_resource type="Shader" uid="uid://dscfvmtpjsp4u" path="res://scripts/snes_filter.gdshader" id="8_snes"]
+[ext_resource type="Texture2D" uid="uid://cquq7fyyn1poi" path="res://assets/zapper!.png" id="9_sheet"]
+[ext_resource type="AudioStream" uid="uid://cx2fnao6f4vlx" path="res://assets/audio/explode.wav" id="10_explode"]
+[ext_resource type="AudioStream" uid="uid://d08t75obep66b" path="res://assets/audio/kill.wav" id="11_kill"]
+[ext_resource type="AudioStream" uid="uid://377ik0q6v36a" path="res://assets/audio/type change fail.wav" id="12_fail"]
+[ext_resource type="AudioStream" uid="uid://ct7wen0x3qinc" path="res://assets/audio/EXCELLENT!.wav" id="13_excellent"]
+[ext_resource type="AudioStream" uid="uid://bodlt4ny63spo" path="res://assets/audio/enemy shoot.wav" id="14_enemy_shoot"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_g4v7s"]
 shader = ExtResource("1_fc0e3")
@@ -18,8 +24,13 @@ shader_parameter/DEPTH = Vector2(0, 0)
 shader_parameter/REPEAT_X = true
 shader_parameter/REPEAT_Y = true
 shader_parameter/FLIP = false
-shader_parameter/CURVE = 0.0
-shader_parameter/CURVE_PIVOT = 0.2647
+shader_parameter/TRACK_EDGE = 0.4
+shader_parameter/TRACK_ALPHA = 0.0
+shader_parameter/SCROLL = 0.0
+shader_parameter/RAIL_WIDTH = 0.025
+shader_parameter/RAIL_A = Color(1, 1, 1, 1)
+shader_parameter/RAIL_B = Color(0.82, 0.06, 0.3, 1)
+shader_parameter/OFF_TRACK = Color(0, 0.1, 0.3, 0.55)
 shader_parameter/FOG = 0.6
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_snes"]
@@ -156,6 +167,26 @@ script = ExtResource("1_7jktm")
 stream = ExtResource("2_ryrav")
 autoplay = true
 
+[node name="ExplodeSfx" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("10_explode")
+
+[node name="KillSfx" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("11_kill")
+volume_db = -6.0
+max_polyphony = 3
+
+[node name="TypeChangeFailSfx" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("12_fail")
+
+[node name="ExcellentSfx" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("13_excellent")
+volume_db = 3.0
+
+[node name="EnemyShootSfx" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("14_enemy_shoot")
+volume_db = -8.0
+max_polyphony = 2
+
 [node name="Container" type="Control" parent="." unique_id=758535336]
 layout_mode = 3
 anchors_preset = 15
@@ -201,6 +232,8 @@ scale = Vector2(2, 2)
 texture = ExtResource("3_feb5d")
 centered = false
 
+[node name="Shadows" type="Node2D" parent="." unique_id=751390785]
+
 [node name="Player" parent="." unique_id=1065898688 instance=ExtResource("5_7jktm")]
 position = Vector2(300, 400)
 
@@ -225,6 +258,32 @@ theme_override_colors/font_outline_color = Color(0.0627, 0.0627, 0.1882, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 20
 text = "LIVES 3"
+
+[node name="Powerups" type="Node2D" parent="HUD" unique_id=1720447767]
+position = Vector2(36, 76)
+
+[node name="Slot1" type="Sprite2D" parent="HUD/Powerups" unique_id=136675585]
+scale = Vector2(2, 2)
+texture = ExtResource("9_sheet")
+hframes = 10
+vframes = 10
+frame = 15
+
+[node name="Slot2" type="Sprite2D" parent="HUD/Powerups" unique_id=125492489]
+position = Vector2(52, 0)
+scale = Vector2(2, 2)
+texture = ExtResource("9_sheet")
+hframes = 10
+vframes = 10
+frame = 15
+
+[node name="Slot3" type="Sprite2D" parent="HUD/Powerups" unique_id=1632207349]
+position = Vector2(104, 0)
+scale = Vector2(2, 2)
+texture = ExtResource("9_sheet")
+hframes = 10
+vframes = 10
+frame = 15
 
 [node name="Banner" type="Label" parent="HUD" unique_id=1898332332]
 visible = false

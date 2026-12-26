@@ -7,15 +7,16 @@ radius = 16.0
 
 [node name="Boss" unique_id=567014649 instance=ExtResource("1_base")]
 scale = Vector2(3, 3)
-hp = 120
+hp = 500.0
 points = 5000
 outline = 2
 is_boss = true
+drop_chance = 0.0
 move = 2
 speed = 60.0
 sine_width = 200.0
 fire = 3
-fire_rate = 0.1
+fire_rate = 0.2
 bullet_speed = 160.0
 bullet_count = 3
 

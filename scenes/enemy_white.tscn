@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bkbao5uggwdul"]
 
-[ext_resource type="PackedScene" path="res://scenes/enemy.tscn" id="1_base"]
+[ext_resource type="PackedScene" uid="uid://cow8afirmlkae" path="res://scenes/enemy.tscn" id="1_base"]
 
-[node name="EnemyWhite" instance=ExtResource("1_base")]
+[node name="EnemyWhite" unique_id=1521188154 instance=ExtResource("1_base")]
 hp = 12
 points = 150
 outline = 2
@@ -14,5 +14,5 @@ bullet_speed = 140.0
 bullet_count = 5
 spread = 0.3
 
-[node name="Sprite2D" parent="." index="0"]
+[node name="Sprite2D" parent="." index="0" unique_id=537712695]
 frame = 20

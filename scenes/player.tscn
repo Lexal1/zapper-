@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" uid="uid://crxi7uwg2jm8y" path="res://scripts/player.gd" id="1_g2els"]
 [ext_resource type="Texture2D" uid="uid://cquq7fyyn1poi" path="res://assets/zapper!.png" id="2_qhqgy"]
+[ext_resource type="AudioStream" uid="uid://bqclom36qq30r" path="res://assets/audio/shoot.wav" id="3_shoot"]
+[ext_resource type="AudioStream" uid="uid://cb5fpxw84hu20" path="res://assets/audio/die.wav" id="4_die"]
+[ext_resource type="AudioStream" uid="uid://dk52ceasjc67o" path="res://assets/audio/type change.wav" id="5_change"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_hitbox"]
 radius = 3.0
@@ -10,19 +13,13 @@ radius = 3.0
 z_index = 9
 scale = Vector2(2, 2)
 script = ExtResource("1_g2els")
+fire_rate = 0.15
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1333529097]
 texture = ExtResource("2_qhqgy")
 hframes = 10
 vframes = 10
 frame = 1
-
-[node name="Hitbox" type="ColorRect" parent="." unique_id=338798085]
-offset_left = -2.0
-offset_top = -2.0
-offset_right = 2.0
-offset_bottom = 2.0
-mouse_filter = 2
 
 [node name="DashTimer" type="Timer" parent="." unique_id=696719160]
 wait_time = 0.1
@@ -32,5 +29,15 @@ one_shot = true
 
 [node name="Collision" type="CollisionShape2D" parent="." unique_id=1934327173]
 shape = SubResource("CircleShape2D_hitbox")
+
+[node name="ShootSfx" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_shoot")
+
+[node name="DieSfx" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_die")
+volume_db = -4.0
+
+[node name="TypeChangeSfx" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_change")
 
 [connection signal="timeout" from="DashTimer" to="." method="_on_dash_timer_timeout"]

@@ -10,6 +10,7 @@ radius = 8.0
 scale = Vector2(2, 2)
 collision_layer = 2
 script = ExtResource("1_script")
+outline = 1
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=537712695]
 texture = ExtResource("2_sheet")

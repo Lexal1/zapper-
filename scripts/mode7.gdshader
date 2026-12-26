@@ -9,10 +9,15 @@ uniform vec2 DEPTH;
 uniform bool REPEAT_X;
 uniform bool REPEAT_Y;
 uniform bool FLIP;
-// Course bend: shifts far rows sideways, so the track looks like it curves (HyperZone style).
-// game.gd bends enemies and bullets by the same amount, so they follow the road.
-uniform float CURVE = 0.0;
-uniform float CURVE_PIVOT = 0.2647; // plane row that never moves (the ship's row)
+// Straight track between two striped rails. game.gd sets these so the rails line up
+// with the ship's limits and scroll with the floor.
+uniform float TRACK_EDGE = 0.4; // plane distance from the middle to each rail
+uniform float TRACK_ALPHA = 0.0; // 0 = no track (top-down)
+uniform float SCROLL = 0.0; // floor scroll, in texture heights
+uniform float RAIL_WIDTH = 0.025;
+uniform vec4 RAIL_A : source_color = vec4(1.0, 1.0, 1.0, 1.0);
+uniform vec4 RAIL_B : source_color = vec4(0.82, 0.06, 0.3, 1.0);
+uniform vec4 OFF_TRACK : source_color = vec4(0.0, 0.1, 0.3, 0.55); // tint outside the rails
 // Horizon haze: the floor fades out as it nears the horizon (where it would shimmer).
 // Measured in w: 0 = off; larger = haze reaches nearer. Only applies when w < FOG.
 uniform float FOG = 0.0;
@@ -33,8 +38,6 @@ void fragment() {
 	float w = pos.w;
 	pos.z = 0.0;
 	pos.w = 1.0;
-	float bend = CURVE_PIVOT - pos.y;
-	pos.x += CURVE * bend * bend;
 	// Apply depth to position
 	pos.xy = TRANSFORM_X * pos.x + TRANSFORM_Y * pos.y + TRANSFORM_ORIGIN;
 	// divide position by w coordinate; this applies perspective
@@ -45,6 +48,14 @@ void fragment() {
 		// Apply texture
 		uv = mod(uv, 1.0);
 		COLOR = texture(TEXTURE, uv);
+		float edge = abs(pos.x) - TRACK_EDGE;
+		if (edge > RAIL_WIDTH) {
+			COLOR.rgb = mix(COLOR.rgb, OFF_TRACK.rgb, OFF_TRACK.a * TRACK_ALPHA);
+		} else if (edge > 0.0) {
+			// 4 stripe pairs per texture height = one per 128 px, matching the scroll wrap.
+			vec3 rail = fract((uv.y - SCROLL) * 4.0) < 0.5 ? RAIL_A.rgb : RAIL_B.rgb;
+			COLOR.rgb = mix(COLOR.rgb, rail, TRACK_ALPHA);
+		}
 		if (FOG > 0.0) {
 			COLOR.a *= smoothstep(0.0, FOG, w);
 		}

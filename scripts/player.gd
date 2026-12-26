@@ -3,26 +3,45 @@ extends CharacterBody2D
 const SPEED = 200.0
 const ROTATION_SPEED = 1.0 # Adjust for smoother/faster rotation
 
-@export var double_tap_delay := 250
+@export_range(0.0, 1.0) var slow_multiplier := 0.5 ## Speed multiplier while the slow button is held.
 @export var shot_scene: PackedScene = preload("res://scenes/player_bullet.tscn")
 @export var bullet_type := Bullet.Type.YELLOW
 @export var shot_speed := 700.0
-@export var fire_rate := 0.25
+@export var fire_rate := 0.25 ## Fastest tapping fires, in seconds between shots.
 @export var invuln_time := 2.0
 @export var rotation_step := PI / 16 ## Sprite rotation snap. PSX GPU can rotate freely (0); PI / 8 = strict SNES-style frames.
 @export var roll_time := 0.3 ## How long the dash barrel roll lasts.
 @export var roll_distance := 60.0 ## Extra sideways pixels a dash roll carries you, on top of normal movement.
 @export var bank_angle := deg_to_rad(30) ## Mode 7: how far the ship banks when strafing.
 
+@export_group("Hold fire")
+## Holding fire swaps to a focused attack that depends on bullet_type, like the ships in Star Waspir.
+@export var hold_delay := 0.25 ## Seconds fire must be held before the special starts.
+@export_range(0.0, 1.0) var hold_slow := 0.5 ## Speed multiplier while the special fires.
+@export var yellow_damage := 0.2 ## Per bullet: a crescent is 7 bullets.
+@export var blue_damage := 0.5 ## Per bullet: they come in pairs.
+@export var homing_damage := 1.6 ## Red: per bullet, they come in pairs.
+@export var homing_speed := 450.0
+@export var homing_pull := 600.0 ## How hard red bullets are drawn to the nearest enemy. Low = they overshoot.
+@export var homing_fan := deg_to_rad(25) ## How far to the sides the widest red bullets start out.
+
+@export_group("Mode 7")
+@export var fly_speed := 270.0 ## Steering speed.
+@export var fly_accel := 1300.0 ## How quickly the ship gets up to speed and drifts to a stop.
+@export var aim_assist := 80.0 ## Shots curve toward enemies this close to the line of fire. 0 = off.
+@export_group("")
+
 signal hit_taken
 
 @onready var dash_timer: Timer = $DashTimer
 @onready var dash_cooldown: Timer = $DashTimer/DashCooldown
 @onready var sprite: Sprite2D = $Sprite2D
+@onready var shoot_sfx: AudioStreamPlayer = $ShootSfx
+@onready var die_sfx: AudioStreamPlayer = $DieSfx
+@onready var type_change_sfx: AudioStreamPlayer = $TypeChangeSfx
 
-var last_tap_time := 0
 var current_rotation_velocity: float = 0.0
-var last_dash_key := false ## false = left, true = right
+var facing_right := true ## Last left/right pressed. Dashing with neither held goes this way.
 var locked := false
 var shot_cooldown := 0.0
 var invuln := 0.0
@@ -34,6 +53,11 @@ var roll := 0.0 ## Time left in the current dash roll.
 var roll_dir := 1.0 ## 1 = rolling right, -1 = rolling left.
 var alt := 0.0 ## Mode 7 altitude. Up/down changes this instead of y, so the ship can fly anywhere on screen.
 var flying := false ## True while up/down drives altitude (mode 7 and its transitions).
+var fly_velocity := Vector2.ZERO ## Mode 7 steering, with a little drift.
+var held := 0.0 ## Seconds fire has been held.
+var tap_queued := false ## A tap during the cooldown still shoots once it's over.
+var burst := 0 ## Volleys fired in the current special burst.
+var hold_speed := 1.0 ## Eases down to hold_slow while the special fires.
 
 ## Frames of a roll to the right: bank right, underside, bank left. Reversed for left.
 const ROLL_FRAMES := [2, 3, 0]
@@ -48,12 +72,11 @@ func _physics_process(delta: float) -> void:
 
 	if locked == false:
 		if Input.is_action_just_pressed("left"):
-			try_dash(false)
-			last_dash_key = false
-
+			facing_right = false
 		if Input.is_action_just_pressed("right"):
-			try_dash(true)
-			last_dash_key = true
+			facing_right = true
+		if Input.is_action_just_pressed("3"):
+			try_dash(direction.x > 0.0 if direction.x != 0.0 else facing_right)
 
 		roll = max(roll - delta, 0.0)
 		var roll_progress := 1.0 - roll / roll_time
@@ -94,34 +117,132 @@ func _physics_process(delta: float) -> void:
 		position.y -= alt
 		alt = 0.0
 
+	hold_speed = move_toward(hold_speed, hold_slow, 3.0 * delta) if held >= hold_delay else 1.0
 	velocity = direction.normalized() * SPEED
 	if flying:
-		alt = clampf(alt - velocity.y * delta, game.alt_for_screen_y(screen.y - 24.0), game.alt_for_screen_y(24.0))
+		# The brake slows the track instead of the ship (see game.gd).
+		fly_velocity = fly_velocity.move_toward(direction.limit_length() * fly_speed * hold_speed, fly_accel * delta)
+		velocity = fly_velocity
+		# Limits ease in with the view change, so the ship doesn't jump.
+		alt = clampf(alt - velocity.y * delta,
+			lerpf(game.alt_for_screen_y(screen.y - 24.0), game.min_alt, game.mode7_blend),
+			lerpf(game.alt_for_screen_y(24.0), game.max_alt(), game.mode7_blend))
 		velocity.y = 0.0
+	else:
+		fly_velocity = Vector2.ZERO
+		velocity *= minf(hold_speed, slow_multiplier if Input.is_action_pressed("2") else 1.0)
 	if roll > 0.0:
 		# Sine ease-in-out: speeds up, peaks mid-roll, glides back to normal speed.
 		# This is the derivative of roll_distance * roll_eased, so the roll covers exactly roll_distance.
 		var t := 1.0 - roll / roll_time
 		velocity.x += roll_dir * roll_distance * PI * 0.5 * sin(t * PI) / roll_time
 	move_and_slide()
-	position.x = clampf(position.x, 24, screen.x - 24)
+	position.x = clampf(position.x,
+		lerpf(24.0, game.CENTER_X - game.track_half_width, game.mode7_blend),
+		lerpf(screen.x - 24.0, game.CENTER_X + game.track_half_width, game.mode7_blend))
 	if not flying:
 		position.y = clampf(position.y, 24, screen.y - 24)
 
 	shot_cooldown -= delta
-	if Input.is_action_pressed("1") and shot_cooldown <= 0.0:
-		shot_cooldown = fire_rate
-		for side in [-10, 10]:
-			var shot: Bullet = shot_scene.instantiate()
-			shot.type = bullet_type
-			shot.add_to_group("player_bullets")
-			shot.alt = alt
-			shot.velocity = Vector2.UP * shot_speed
-			shot.global_position = global_position + Vector2(side, -20)
-			get_parent().add_child(shot)
+	update_fire(delta)
 
 	invuln = max(invuln - delta, 0.0)
 	sprite.visible = invuln == 0.0 or int(invuln * 20) % 2 == 0
+
+
+## Tapping shoots the normal pair; holding switches to the bullet type's special.
+func update_fire(delta: float) -> void:
+	if Input.is_action_just_pressed("1"):
+		tap_queued = true
+	if Input.is_action_pressed("1"):
+		held += delta
+	else:
+		held = 0.0
+		burst = 0
+	if shot_cooldown > 0.0:
+		return
+	if held >= hold_delay:
+		tap_queued = false
+		shoot_special()
+	elif tap_queued:
+		tap_queued = false
+		shot_cooldown = fire_rate
+		shoot_pair()
+
+
+## Star Waspir's focused attacks: yellow = Yellow Ship, blue = Gray Ship, red = Red Ship.
+func shoot_special() -> void:
+	shoot_sfx.play()
+	match bullet_type:
+		Bullet.Type.YELLOW: # tight crescent, straight up
+			for i in range(-3, 4):
+				var shot := spawn_shot(i * 7.0)
+				shot.position.y += i * i * 2.0
+				shot.damage = yellow_damage
+			next_volley(0.08, 6)
+		Bullet.Type.BLUE: # rapid pairs in bursts of three
+			for side in [-10.0, 10.0]:
+				spawn_shot(side).damage = blue_damage
+			next_volley(0.064, 3)
+		Bullet.Type.RED: # weakly homing pairs that fan out wider with each volley, then start over
+			var angle := homing_fan * burst / 4.0
+			for side in [-1.0, 1.0]:
+				var shot := spawn_shot(side * 10.0)
+				shot.velocity = Vector2.UP.rotated(side * angle) * homing_speed
+				shot.damage = homing_damage
+				shot.homing = homing_pull
+				shot.target = null # homing replaces mode 7's aim assist
+			burst = (burst + 1) % 5
+			shot_cooldown = 0.12
+
+
+## Three matching powerups: swap to that ship type.
+func change_type(type: Bullet.Type) -> void:
+	bullet_type = type
+	type_change_sfx.play()
+	burst = 0
+	sprite.modulate = Color(3, 3, 3)
+	create_tween().tween_property(sprite, "modulate", Color.WHITE, 0.4)
+
+
+## Waits for the next volley, skipping a beat at the end of each burst.
+func next_volley(interval: float, burst_size: int) -> void:
+	burst = (burst + 1) % burst_size
+	shot_cooldown = interval * (2.0 if burst == 0 else 1.0)
+
+
+func shoot_pair() -> void:
+	shoot_sfx.play()
+	for side in [-10.0, 10.0]:
+		spawn_shot(side)
+
+
+func spawn_shot(side: float) -> Bullet:
+	var shot: Bullet = shot_scene.instantiate()
+	shot.type = bullet_type
+	shot.add_to_group("player_bullets")
+	shot.alt = alt
+	shot.velocity = Vector2.UP * shot_speed
+	shot.global_position = global_position + Vector2(side, -20)
+	if flying:
+		shot.target = find_target()
+		shot.target_offset = side
+	get_parent().add_child(shot)
+	return shot
+
+
+## The enemy closest to the line of fire, if any is within aim_assist of it.
+func find_target() -> Node2D:
+	var best: Node2D = null
+	var best_distance := aim_assist
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if enemy.global_position.y > global_position.y - 30.0:
+			continue
+		var distance := Vector2(enemy.global_position.x - global_position.x, enemy.alt - alt).length()
+		if distance < best_distance:
+			best_distance = distance
+			best = enemy
+	return best
 
 
 func hit() -> void:
@@ -157,15 +278,11 @@ func die() -> void:
 	set_physics_process(false)
 
 
-func try_dash(right := false) -> void:
-	var current_time := Time.get_ticks_msec()
-	var last_key = right
-	if current_time - last_tap_time < double_tap_delay and last_dash_key == last_key:
-		roll = roll_time
-		roll_dir = 1.0 if right else -1.0
-		last_tap_time = 0
-	else:
-		last_tap_time = current_time
+func try_dash(right: bool) -> void:
+	if roll > 0.0:
+		return
+	roll = roll_time
+	roll_dir = 1.0 if right else -1.0
 
 
 func _on_dash_timer_timeout() -> void:

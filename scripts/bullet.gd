@@ -3,31 +3,69 @@ extends Area2D
 ## Any bullet, friendly or hostile. Its collision mask decides who it can hit:
 ## player_bullet.tscn hits enemies, enemy_bullet.tscn hits the player.
 
-enum Type { RED, BLUE, YELLOW } ## Row in the bullet part of the sprite sheet (top to bottom).
+## Order matches the bullet part of the sprite sheet: basic colours down the left, mixed down the right.
+enum Type { RED, BLUE, YELLOW, GREEN, PURPLE, ORANGE }
 enum Outline { NONE, RED, BLUE, YELLOW } ## An enemy's outline colour, used for weaknesses.
 
-## Which outlines each bullet type is effective against.
+## Which outlines each bullet type is effective against. Mixed colours get both of their parents'.
 const EFFECTIVE := {
 	Type.YELLOW: [Outline.BLUE],
+	Type.BLUE: [Outline.RED],
+	Type.RED: [Outline.YELLOW],
+	Type.GREEN: [Outline.RED, Outline.BLUE],
+	Type.PURPLE: [Outline.RED, Outline.YELLOW],
+	Type.ORANGE: [Outline.BLUE, Outline.YELLOW],
 }
 const EFFECTIVE_MULTIPLIER := 3
+
+## What a player bullet (first key) turns into when it touches an enemy bullet (second key).
+const MIXES := {
+	Type.RED: { Type.BLUE: Type.PURPLE, Type.YELLOW: Type.ORANGE },
+	Type.BLUE: { Type.RED: Type.PURPLE, Type.YELLOW: Type.GREEN },
+	Type.YELLOW: { Type.RED: Type.ORANGE, Type.BLUE: Type.GREEN },
+}
+const MIX_RADIUS := 14.0 ## Bullets this close combine. Generous, so shots don't slip past each other.
+const MIX_DAMAGE := 1.0
+
+const PURPLE_SPEED := 420.0
+const PURPLE_BOUNCES := 3 ## Ricochets before it can leave the screen.
+
+const GREEN_RISE := 110.0 ## How fast the blob drifts up the screen.
+const GREEN_LOOP_SPEED := 230.0 ## Speed around its loop-de-loops.
+const GREEN_LOOP_RATE := 6.0 ## Radians per second around the loops.
+const GREEN_MAX_EATEN := 4 ## Enemy bullets it can swallow; each makes it bigger and stronger.
+
+const ORANGE_SHARDS := 8
+const ORANGE_SPEED := 200.0
+const ORANGE_LIFETIME := 0.6 ## Seconds. Keeps the blast local, so it's only risky up close.
 
 @export var type := Type.BLUE:
 	set(value):
 		type = value
 		if is_node_ready():
 			update_frame()
-@export var damage := 1
+@export var damage := 1.0
 @export var spin_speed := 12.0 ## Radians per second.
 @export var anim_fps := 12.0
+
+@export var steer_speed := 220.0 ## How fast it curves toward its target.
+@export var homing := 0.0 ## Pull toward the nearest enemy, in pixels per second squared. 0 = flies straight.
+@export var pierce := false ## Keeps going after a hit.
 
 var velocity := Vector2.ZERO
 var alt := 0.0 ## Mode 7 altitude (see game.gd). Only things at about the same height can hit.
 var alt_velocity := 0.0
+var target: Node2D = null ## Mode 7 aim assist: enemy this shot curves toward.
+var target_offset := 0.0 ## Aims this far to the side of the target, so volleys keep their shape.
+var already_hit: Array[Node] = []
 var t := 0.0
+var bounces := 0 ## Ricochets left.
+var eaten := 0 ## Green: enemy bullets swallowed so far.
+var lifetime := INF ## Seconds until it fizzles out.
 var spin := 0.0 ## Unsnapped spin angle; the sprite shows it rounded to 90°.
 
 @onready var sprite: Sprite2D = $Sprite2D
+@onready var game := get_tree().get_first_node_in_group("game")
 
 
 ## True when a and b are close enough in mode 7 altitude to touch
@@ -48,40 +86,172 @@ static func _reach(n: Node2D) -> float:
 	return 8.0
 
 
-static func damage_against(bullet_type: Type, base: int, outline: Outline) -> int:
+static func damage_against(bullet_type: Type, base: float, outline: Outline) -> float:
 	if outline in EFFECTIVE.get(bullet_type, []):
 		return base * EFFECTIVE_MULTIPLIER
 	return base
 
 
 func _ready() -> void:
-	area_entered.connect(_on_area_entered)
-	body_entered.connect(_on_body_entered)
+	area_entered.connect(try_hit)
+	body_entered.connect(try_hit)
 	update_frame()
 
 
 func _physics_process(delta: float) -> void:
+	var mode7: bool = game != null and game.mode7_target
+	if mode7 and is_in_group("enemy_bullets"):
+		delta *= game.track_speed # braking
+	if homing > 0.0:
+		home_in(delta)
+	if type == Type.GREEN:
+		velocity = Vector2.UP * GREEN_RISE + Vector2.from_angle(t * GREEN_LOOP_RATE) * GREEN_LOOP_SPEED
 	position += velocity * delta
+	if is_instance_valid(target) and target.position.y < position.y:
+		position.x = move_toward(position.x, target.position.x + target_offset, steer_speed * delta)
+		alt = move_toward(alt, target.alt, steer_speed * delta)
 	alt += alt_velocity * delta
+	if bounces > 0:
+		ricochet(mode7)
 	t += delta
 	spin += spin_speed * delta
 	sprite.rotation = floorf(spin / (PI / 2)) * (PI / 2) # snap to 90° steps
 	update_frame()
-	if not get_viewport_rect().grow(20).has_point(position):
+	if t >= lifetime or not get_viewport_rect().grow(20).has_point(position) or (mode7 and game.is_past_camera(position.y)):
 		queue_free()
+		return
+	if is_in_group("player_bullets"):
+		touch_enemy_bullets()
+		if is_queued_for_deletion():
+			return
+	if mode7:
+		# Heights can line up after the first touch, so keep checking.
+		for area in get_overlapping_areas():
+			try_hit(area)
+		for body in get_overlapping_bodies():
+			try_hit(body)
+
+
+## Bends the path toward the nearest enemy without changing speed. A weak pull
+## overshoots, so the bullet swings past and can hit something else.
+func home_in(delta: float) -> void:
+	var here := Vector3(position.x, position.y, alt)
+	var nearest := Vector3.INF
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		var there := Vector3(enemy.position.x, enemy.position.y, enemy.alt)
+		if here.distance_squared_to(there) < here.distance_squared_to(nearest):
+			nearest = there
+	if nearest == Vector3.INF:
+		return
+	var v := Vector3(velocity.x, velocity.y, alt_velocity)
+	var speed := v.length()
+	v = (v + here.direction_to(nearest) * homing * delta).normalized() * speed
+	velocity = Vector2(v.x, v.y)
+	alt_velocity = v.z
+
+
+## Combines with, or (green) swallows, any enemy bullet it's touching.
+func touch_enemy_bullets() -> void:
+	if type != Type.GREEN and type not in MIXES:
+		return
+	var reach := MIX_RADIUS * scale.x
+	for other: Bullet in get_tree().get_nodes_in_group("enemy_bullets"):
+		if other.is_queued_for_deletion() or position.distance_squared_to(other.position) > reach * reach \
+				or not Bullet.same_height(self, other):
+			continue
+		if type == Type.GREEN:
+			if eaten >= GREEN_MAX_EATEN:
+				return
+			eat(other)
+		elif other.type in MIXES[type]:
+			mix(other)
+			return
+
+
+## Uses up an enemy bullet of another basic colour. This bullet becomes the mixed colour.
+func mix(other: Bullet) -> void:
+	position = (position + other.position) / 2.0
+	alt = (alt + other.alt) / 2.0
+	type = MIXES[type][other.type]
+	other.queue_free()
+	damage = MIX_DAMAGE
+	homing = 0.0
+	target = null
+	alt_velocity = 0.0
+	match type:
+		Type.PURPLE: # shoots off diagonally, so it zigzags around the screen
+			bounces = PURPLE_BOUNCES
+			velocity = Vector2.UP.rotated(randf_range(0.5, 1.0) * [-1.0, 1.0].pick_random()) * PURPLE_SPEED
+		Type.GREEN: # a hungry blob, looping up the screen
+			t = 0.0
+			pierce = true
+		Type.ORANGE:
+			explode()
+
+
+## Green: every bullet swallowed makes it bigger and hit harder.
+func eat(other: Bullet) -> void:
+	other.queue_free()
+	eaten += 1
+	damage += MIX_DAMAGE
+	scale = Vector2.ONE * (1.0 + eaten * 0.5)
+
+
+## Orange: bursts into a ring of short-lived bullets that hurt everyone.
+func explode() -> void:
+	var mode7: bool = game != null and game.mode7_target
+	for i in ORANGE_SHARDS:
+		var shard: Bullet = load(scene_file_path).instantiate()
+		var direction := Vector2.from_angle((i + 0.5) * TAU / ORANGE_SHARDS)
+		shard.type = Type.ORANGE
+		shard.damage = MIX_DAMAGE
+		shard.collision_mask = collision_mask | 1 # enemies and the player
+		shard.z_index = 10 # in front, like other bullets that can hurt you
+		shard.lifetime = ORANGE_LIFETIME
+		shard.position = position
+		shard.alt = alt
+		shard.velocity = direction * ORANGE_SPEED
+		if mode7: # ring faces the camera, with shards flying both up and down the track
+			shard.velocity.y = ORANGE_SPEED * (1.0 if i % 2 == 0 else -1.0)
+			shard.alt_velocity = -direction.y * ORANGE_SPEED
+		shard.add_to_group("enemy_bullets") # cleared along with them when the player is hit
+		get_parent().add_child(shard)
+	queue_free()
+
+
+## Purple: bounces off the screen edges (in mode 7, the rails and both ends of the track).
+func ricochet(mode7: bool) -> void:
+	var low := Vector2.ZERO
+	var high := get_viewport_rect().size
+	if mode7:
+		low.x = game.CENTER_X - game.track_half_width
+		high = Vector2(game.CENTER_X + game.track_half_width, game.near_y)
+	var bounced := false
+	for axis in 2:
+		if (position[axis] < low[axis] and velocity[axis] < 0.0) \
+				or (position[axis] > high[axis] and velocity[axis] > 0.0):
+			position[axis] = clampf(position[axis], low[axis], high[axis])
+			velocity[axis] *= -1.0
+			bounced = true
+	if bounced:
+		bounces -= 1
 
 
 func update_frame() -> void:
-	sprite.frame = type * 3 + int(t * anim_fps) % 3
+	var column := 3 if type >= Type.GREEN else 0
+	sprite.frame = (type % 3) * 6 + column + int(t * anim_fps) % 3
 
 
-func _on_area_entered(area: Area2D) -> void: # hit an enemy
-	if area.has_method("damage") and Bullet.same_height(self, area):
-		area.damage(damage, type)
-		queue_free()
-
-
-func _on_body_entered(body: Node) -> void: # hit the player
-	if body.has_method("hit") and Bullet.same_height(self, body):
-		body.hit()
+## The collision mask already limits this to enemies or the player.
+func try_hit(node: Node) -> void:
+	if is_queued_for_deletion() or node in already_hit or not Bullet.same_height(self, node):
+		return
+	if node.has_method("damage"): # an enemy
+		node.damage(damage, type)
+	elif node.has_method("hit"): # the player
+		node.hit()
+	else:
+		return
+	already_hit.append(node)
+	if not pierce:
 		queue_free()

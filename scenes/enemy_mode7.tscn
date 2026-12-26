@@ -1,17 +1,17 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://d0p6i4kvueeem"]
 
 [ext_resource type="PackedScene" uid="uid://cow8afirmlkae" path="res://scenes/enemy.tscn" id="1_base"]
 
-[node name="EnemyMode7" instance=ExtResource("1_base")]
+[node name="EnemyMode7" unique_id=1192969432 instance=ExtResource("1_base")]
 view = 1
 hp = 4
 points = 200
-move = 1
-speed = 110.0
-sine_width = 140.0
+rams_player = true
+move = 0
+speed = 170.0
+bullet_type = 0
 fire_rate = 2.2
-bullet_speed = 150.0
+bullet_speed = 260.0
 
-[node name="Sprite2D" parent="." index="0"]
-modulate = Color(1, 0.55, 0.2, 1)
-frame = 22
+[node name="Sprite2D" parent="." index="0" unique_id=537712695]
+frame = 30
