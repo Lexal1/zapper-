@@ -9,6 +9,7 @@ const EMPTY_SLOT := {
 	Bullet.Type.YELLOW: Color(0.75, 0.6, 0.0, 0.35),
 	Bullet.Type.BLUE: Color(0.0, 0.4, 0.85, 0.35),
 	Bullet.Type.RED: Color(0.8, 0.05, 0.1, 0.35),
+	Bullet.Type.WHITE: Color(0.6, 0.6, 0.7, 0.35),
 } ## Tint of the empty slots for each ship type.
 const SHEET_COLUMNS := 10
 const SHEET_CELL := 24 ## Pixels per sprite sheet frame.
@@ -40,7 +41,8 @@ func collect_powerup(type: Bullet.Type) -> void:
 func update_slots() -> void:
 	for i in slots.size():
 		var filled := i < powerups.size()
-		var frame: int = Powerup.FRAMES[powerups[i] if filled else player.bullet_type]
+		# White has no canister of its own, so its empty slots borrow the yellow one.
+		var frame: int = Powerup.FRAMES.get(powerups[i] if filled else player.bullet_type, Powerup.FRAMES[Bullet.Type.YELLOW])
 		# The canisters share a sheet row, so only the region's x changes.
 		var icon: AtlasTexture = slots[i].texture
 		icon.region.position.x = frame % SHEET_COLUMNS * SHEET_CELL

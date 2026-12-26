@@ -4,6 +4,8 @@ extends Node2D
 
 const STAGE_CLEAR := preload("uid://dyd7y2c4ro4cr")
 
+@export var levels: Array[Level] = [] ## Stages, in order.
+@export var blackout_time := 2.0 ## Seconds of black screen between stages.
 @export var lives := 3
 @export var extra_life_score := 65536 ## An extra life every time the score passes a multiple of this.
 @export var mixed_set_score := 10000 ## Bonus for one of each powerup.
@@ -13,13 +15,17 @@ var shown_score := 0 ## What the HUD displays; lags behind score while the tally
 var extra_lives := 0 ## Extra lives earned from score so far.
 var game_over := false
 var stage_cleared := false
+var level_index := 0
 
 @onready var mode7: Mode7 = $SubViewportContainer
 @onready var player: CharacterBody2D = $Player
 @onready var hud: Hud = $HUD
 @onready var tally: Label = $HUD/Tally
+@onready var wave_runner: Node = $WaveRunner
+@onready var blackout: CanvasLayer = $Blackout
 
 @onready var music: AudioStreamPlayer = $Music
+@onready var default_music: AudioStream = music.stream ## For levels without their own.
 @onready var explode_sfx: AudioStreamPlayer = $ExplodeSfx
 @onready var kill_sfx: AudioStreamPlayer = $KillSfx
 @onready var type_change_fail_sfx: AudioStreamPlayer = $TypeChangeFailSfx
@@ -30,6 +36,38 @@ var stage_cleared := false
 
 func _ready() -> void:
 	update_hud()
+	if not levels.is_empty():
+		start_level.call_deferred()
+
+
+## Sets up the current stage, plays its intro if it has one, then starts the music and waves.
+func start_level() -> void:
+	var level := levels[level_index]
+	stage_cleared = false
+	mode7.set_background(level.background)
+	player.reset()
+	if level.intro:
+		await player.fly_in()
+	music.stream = level.music if level.music else default_music
+	music.play()
+	wave_runner.run(level)
+
+
+## Cuts to black, tidies up the old stage and starts the next one.
+func next_level() -> void:
+	level_index += 1
+	blackout.show()
+	music.stop()
+	hud.banner.hide()
+	tally.hide()
+	for group in ["enemies", "enemy_bullets", "player_bullets", "powerups"]:
+		get_tree().call_group(group, "queue_free")
+	var black := get_tree().create_timer(blackout_time)
+	await mode7.reset()
+	if black.time_left > 0.0:
+		await black.timeout
+	start_level()
+	blackout.hide()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -89,11 +127,6 @@ func _on_powerups_set_completed(collected: Array[Bullet.Type]) -> void:
 		type_change_fail_sfx.play()
 
 
-func _on_mode7_transition_started(mode: bool) -> void:
-	if mode:
-		hud.show_banner("TAP Z: SHOOT\nHOLD Z: SPECIAL", 2.4)
-
-
 func _on_player_hit_taken() -> void:
 	if stage_cleared:
 		return
@@ -128,7 +161,13 @@ func stage_clear() -> void:
 	player.fly_away()
 	mode7.stop_ground()
 	hud.show_banner("STAGE CLEAR!")
-	tally_lives()
+	await tally_lives()
+	if level_index + 1 >= levels.size():
+		return # that was the last stage
+	await get_tree().create_timer(1.5).timeout # time to read the total
+	if music.playing:
+		await music.finished
+	next_level()
 
 
 ## Multiplies the score by the lives left. Skipped with a single life left.

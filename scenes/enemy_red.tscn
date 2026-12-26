@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://be3alxxkm3nbr"]
+
+[ext_resource type="PackedScene" uid="uid://cow8afirmlkae" path="res://scenes/enemy.tscn" id="1_base"]
+
+[node name="EnemyRed" unique_id=630635163 instance=ExtResource("1_base")]
+points = 150
+move = 4
+speed = 150.0
+sine_width = 130.0
+hover_y = 100.0
+fire_rate = 2.0
+bullet_speed = 160.0
+bullet_count = 2
+spread = 0.3

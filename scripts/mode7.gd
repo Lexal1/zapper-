@@ -13,7 +13,6 @@ extends SubViewportContainer
 ## near_y and flies up/down by changing alt, from just over the floor to the top of the screen.
 ## Hits also need matching altitude (see Bullet.same_height).
 
-signal transition_started(mode: bool)
 signal mode_changing ## Partway through the transition, when the ship swaps sprites.
 signal mode_changed(mode: bool)
 
@@ -36,9 +35,12 @@ var target_mode := false ## Mode we're in or heading to.
 var transitioning := false
 var blend := 0.0 ## 0 = top-down, 1 = full mode 7. Tweened during the transition.
 var camera_x := CENTER_X
-var ground_speed := 0.0 ## Floor scroll in pixels per second, taken from the Parallax2D's autoscroll.
+var ground_speed := 0.0 ## Floor scroll in pixels per second.
+var full_ground_speed := 0.0 ## Normal scroll speed, taken from the Parallax2D's autoscroll.
+var stop_tween: Tween
 
 @onready var background: Parallax2D = $SubViewport/Parallax2D
+@onready var floor_sprite: Sprite2D = $SubViewport/Parallax2D/Sprite2D
 @onready var shadows: Node2D = $Shadows
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 @onready var player: Node2D = get_tree().get_first_node_in_group("player")
@@ -46,7 +48,8 @@ var ground_speed := 0.0 ## Floor scroll in pixels per second, taken from the Par
 
 func _ready() -> void:
 	# Scroll the floor ourselves, so it can ease to a stop.
-	ground_speed = background.autoscroll.y
+	full_ground_speed = background.autoscroll.y
+	ground_speed = full_ground_speed
 	background.autoscroll = Vector2.ZERO
 
 
@@ -64,7 +67,6 @@ func gamemode(mode := false) -> void:
 		return
 	transitioning = true
 	target_mode = mode
-	transition_started.emit(mode)
 	animation_player.play("tomode" if mode else "tobase")
 	create_tween().tween_property(self, "blend", 1.0 if mode else 0.0,
 		animation_player.current_animation_length) \
@@ -82,8 +84,28 @@ func mid_transition() -> void:
 
 ## Eases the ground scroll down to a halt.
 func stop_ground() -> void:
-	create_tween().tween_property(self, "ground_speed", 0.0, stop_time) \
+	stop_tween = create_tween()
+	stop_tween.tween_property(self, "ground_speed", 0.0, stop_time) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
+## New stage: straight back to top-down at full scroll speed. Do this while the screen is black.
+func reset() -> void:
+	if transitioning:
+		await mode_changed
+	animation_player.play("RESET")
+	animation_player.advance(0.0)
+	blend = 0.0
+	current_mode = false
+	target_mode = false
+	if stop_tween:
+		stop_tween.kill()
+	ground_speed = full_ground_speed
+
+
+func set_background(texture: Texture2D) -> void:
+	if texture:
+		floor_sprite.texture = texture
 
 
 func scroll_floor(delta: float) -> void:

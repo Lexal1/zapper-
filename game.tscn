@@ -20,6 +20,7 @@
 [ext_resource type="Script" uid="uid://c2gnheda3nyjh" path="res://scripts/hud.gd" id="18_hud"]
 [ext_resource type="Script" uid="uid://dp4mxedrlyspp" path="res://scripts/powerup_slots.gd" id="19_slots"]
 [ext_resource type="Script" uid="uid://b8edvag34k0tc" path="res://scripts/tally.gd" id="20_tally"]
+[ext_resource type="Script" uid="uid://hwnayaeos4fp" path="res://scripts/level.gd" id="21_level_script"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_g4v7s"]
 shader = ExtResource("1_fc0e3")
@@ -180,10 +181,10 @@ shader_parameter/scanlines = 0.0
 [node name="Game" type="Node2D" unique_id=1220258468 groups=["game"]]
 texture_filter = 1
 script = ExtResource("1_7jktm")
+levels = Array[ExtResource("21_level_script")]([ExtResource("7_level")])
 
 [node name="Music" type="AudioStreamPlayer" parent="." unique_id=1860715979]
 stream = ExtResource("2_ryrav")
-autoplay = true
 
 [node name="ExplodeSfx" type="AudioStreamPlayer" parent="." unique_id=1434820612]
 stream = ExtResource("10_explode")
@@ -265,7 +266,6 @@ position = Vector2(320, 400)
 
 [node name="WaveRunner" type="Node" parent="." unique_id=1600955345]
 script = ExtResource("6_runner")
-level = ExtResource("7_level")
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1078102302]
 script = ExtResource("18_hud")
@@ -361,6 +361,19 @@ stream = ExtResource("11_kill")
 volume_db = -10.0
 max_polyphony = 4
 
+[node name="Blackout" type="CanvasLayer" parent="." unique_id=1853038471]
+layer = 5
+visible = false
+
+[node name="Black" type="ColorRect" parent="Blackout" unique_id=1073178599]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
 [node name="SNESFilter" type="CanvasLayer" parent="." unique_id=390492427]
 layer = 10
 visible = false
@@ -376,7 +389,6 @@ mouse_filter = 2
 
 [connection signal="mode_changed" from="SubViewportContainer" to="Player" method="_on_game_mode_changed"]
 [connection signal="mode_changing" from="SubViewportContainer" to="Player" method="_on_game_mode_changing"]
-[connection signal="transition_started" from="SubViewportContainer" to="." method="_on_mode7_transition_started"]
 [connection signal="hit_taken" from="Player" to="." method="_on_player_hit_taken"]
 [connection signal="level_finished" from="WaveRunner" to="." method="_on_wave_runner_level_finished"]
 [connection signal="wave_started" from="WaveRunner" to="." method="_on_wave_runner_wave_started"]

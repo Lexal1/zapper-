@@ -4,15 +4,12 @@ extends Node
 signal wave_started(number: int, final: bool)
 signal level_finished
 
-@export var level: Level
 @export var spawn_parent: Node ## Where enemies go. Defaults to this node's parent.
 
 
 func _ready() -> void:
 	if spawn_parent == null:
 		spawn_parent = get_parent()
-	if level:
-		run.call_deferred()
 
 
 ## False once the scene is being torn down (e.g. restart) — coroutines bail out.
@@ -20,7 +17,7 @@ func _alive() -> bool:
 	return is_inside_tree() and not is_queued_for_deletion()
 
 
-func run() -> void:
+func run(level: Level) -> void:
 	while _alive():
 		for i in level.waves.size():
 			if not _alive():
@@ -50,7 +47,7 @@ func set_mode(in_mode7: bool) -> void:
 func play_wave(wave: Wave) -> void:
 	var length := 0.0
 	for e in wave.events:
-		play_event(e, wave.mode7)
+		play_event(e, wave)
 		length = max(length, e.delay + (e.count - 1) * e.interval)
 	await wait(length + 0.05)
 	if wave.wait_for_clear:
@@ -59,7 +56,8 @@ func play_wave(wave: Wave) -> void:
 	await wait(wave.pause_after)
 
 
-func play_event(e: SpawnEvent, in_mode7: bool) -> void:
+func play_event(e: SpawnEvent, wave: Wave) -> void:
+	var in_mode7 := wave.mode7
 	await wait(e.delay)
 	for k in e.count:
 		if not _alive():
@@ -76,6 +74,7 @@ func play_event(e: SpawnEvent, in_mode7: bool) -> void:
 		var mode7: Mode7 = get_tree().get_first_node_in_group("mode7")
 		if in_mode7 and mode7:
 			enemy.set("alt", mode7.height_to_alt(clampf(e.height + e.height_step * k, 0.0, 1.0)))
+		enemy.set("revenge_chance", wave.revenge_chance)
 		spawn_parent.add_child(enemy)
 		await wait(e.interval)
 

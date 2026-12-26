@@ -27,6 +27,8 @@ const MIXES := {
 }
 const MIX_RADIUS := 14.0 ## Bullets this close combine. Generous, so shots don't slip past each other.
 const MIX_DAMAGE := 1.0
+const FLASH_TIME := 1.0 ## Seconds a bullet blinks white after combining.
+const FLASH_RATE := 20.0 ## Switches between white and its colour per second.
 
 const PURPLE_SPEED := 420.0
 const PURPLE_BOUNCES := 3 ## Ricochets before it can leave the screen.
@@ -40,7 +42,7 @@ const GREEN_BITES_PER_SIZE := 2 ## Bullets swallowed per growth step.
 
 const ORANGE_SHARDS := 8
 const ORANGE_SPEED := 200.0
-const ORANGE_LIFETIME := 0.6 ## Seconds. Keeps the blast local, so it's only risky up close.
+const ORANGE_LIFETIME := 2.0 ## Seconds. Keeps the blast local, so it's only risky up close.
 
 @export var type := Type.BLUE:
 	set(value):
@@ -62,6 +64,7 @@ var target: Node2D = null ## Mode 7 aim assist: enemy this shot curves toward.
 var target_offset := 0.0 ## Aims this far to the side of the target, so volleys keep their shape.
 var already_hit: Array[Node] = []
 var t := 0.0
+var flash := 0.0 ## Seconds of white blinking left.
 var bounces := 0 ## Ricochets left.
 var wander_angle := 0.0 ## Green: direction it's turning toward.
 var wander_timer := 0.0
@@ -117,6 +120,7 @@ func _physics_process(delta: float) -> void:
 	if bounces > 0:
 		ricochet(in_mode7)
 	t += delta
+	flash = maxf(flash - delta, 0.0)
 	spin += spin_speed * delta
 	sprite.rotation = floorf(spin / (PI / 2)) * (PI / 2) # snap to 90° steps
 	update_frame()
@@ -177,6 +181,7 @@ func mix(other: Bullet) -> void:
 	alt = (alt + other.alt) / 2.0
 	type = MIXES[type][other.type]
 	other.queue_free()
+	flash = FLASH_TIME
 	damage = MIX_DAMAGE
 	homing = 0.0
 	target = null
@@ -221,6 +226,7 @@ func explode() -> void:
 		var direction := Vector2.from_angle((i + 0.5) * TAU / ORANGE_SHARDS)
 		shard.type = Type.ORANGE
 		shard.damage = MIX_DAMAGE
+		shard.flash = FLASH_TIME
 		shard.collision_mask = collision_mask | 1 # enemies and the player
 		shard.z_index = 10 # in front, like other bullets that can hurt you
 		shard.lifetime = ORANGE_LIFETIME
@@ -254,9 +260,10 @@ func ricochet(in_mode7: bool) -> void:
 
 
 func update_frame() -> void:
+	var look := Type.WHITE if flash > 0.0 and int(flash * FLASH_RATE) % 2 == 0 else type
 	@warning_ignore("integer_division")
-	var column := type / 3 * 3 # three colours per column, three frames each
-	sprite.frame = type % 3 * sprite.hframes + column + int(t * anim_fps) % 3
+	var column := look / 3 * 3 # three colours per column, three frames each
+	sprite.frame = look % 3 * sprite.hframes + column + int(t * anim_fps) % 3
 
 
 ## The collision mask already limits this to enemies or the player.

@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="Level" format=3 uid="uid://criap62tu45ko"]
+
+[ext_resource type="Script" uid="uid://hwnayaeos4fp" path="res://scripts/level.gd" id="1_53rp7"]
+[ext_resource type="Script" uid="uid://yss8l4pimt61" path="res://scripts/wave.gd" id="2_j16fd"]
+[ext_resource type="AudioStream" uid="uid://c648rrfwdpyrv" path="res://assets/audio/PointOfNoReturn.mp3" id="2_twhus"]
+[ext_resource type="Script" uid="uid://cvxv50fb3rlhc" path="res://scripts/spawn_event.gd" id="3_3x1hp"]
+[ext_resource type="PackedScene" uid="uid://v8oux5c3qyi7" path="res://scenes/enemy_purple.tscn" id="4_e1ci1"]
+[ext_resource type="Texture2D" uid="uid://de5tfaos2u12w" path="res://assets/city.png" id="background"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_blue.tscn" id="blue"]
+[ext_resource type="PackedScene" path="res://scenes/enemy_red.tscn" id="red"]
+
+[sub_resource type="Resource" id="e_blue"]
+script = ExtResource("3_3x1hp")
+enemy = ExtResource("blue")
+count = 5
+x = 0.2
+x_step = 0.15
+
+[sub_resource type="Resource" id="w_blue"]
+script = ExtResource("2_j16fd")
+events = Array[ExtResource("3_3x1hp")]([SubResource("e_blue")])
+
+[sub_resource type="Resource" id="e_red"]
+script = ExtResource("3_3x1hp")
+enemy = ExtResource("red")
+count = 3
+interval = 1.0
+x = 0.2
+x_step = 0.3
+
+[sub_resource type="Resource" id="w_red"]
+script = ExtResource("2_j16fd")
+events = Array[ExtResource("3_3x1hp")]([SubResource("e_red")])
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("3_3x1hp")
+enemy = ExtResource("4_e1ci1")
+count = 3
+interval = 1.0
+x = 0.2
+x_step = 0.3
+
+[sub_resource type="Resource" id="w1"]
+script = ExtResource("2_j16fd")
+events = Array[ExtResource("3_3x1hp")]([SubResource("e1")])
+
+[resource]
+script = ExtResource("1_53rp7")
+waves = Array[ExtResource("2_j16fd")]([SubResource("w_blue"), SubResource("w_red"), SubResource("w1")])
+background = ExtResource("background")
+music = ExtResource("2_twhus")
+intro = false

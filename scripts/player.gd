@@ -4,10 +4,11 @@ const SPEED = 200.0
 const ROTATION_SPEED = 1.0 # Adjust for smoother/faster rotation
 
 @export var shot_scene: PackedScene = preload("res://scenes/player_bullet.tscn")
-@export var bullet_type := Bullet.Type.YELLOW
+@export var bullet_type := Bullet.Type.WHITE ## What a new game starts with. Powerups change it, and it carries over between stages.
 @export var shot_speed := 700.0
 @export var fire_rate := 0.25 ## Fastest tapping fires, in seconds between shots.
 @export var invuln_time := 2.0
+@export var intro_time := 1.6 ## Seconds the stage intro takes to fly in from the bottom.
 @export var rotation_step := PI / 16 ## Sprite rotation snap. PSX GPU can rotate freely (0); PI / 8 = strict SNES-style frames.
 @export var bank_angle := deg_to_rad(30) ## Mode 7: how far the ship banks when strafing.
 
@@ -43,6 +44,7 @@ var invuln := 0.0
 var dead := false
 var leaving := false ## Stage clear: flies up off screen, no control.
 var leave_speed := 0.0
+var entering := false ## Stage intro: flying in from the bottom, no control.
 var tilt := 0.0 ## Smooth bank angle; the sprite shows it snapped to fixed steps.
 var alt := 0.0 ## Mode 7 altitude. Up/down changes this instead of y, so the ship can fly anywhere on screen.
 var flying := false ## True while up/down drives altitude (mode 7 and its transitions).
@@ -52,10 +54,14 @@ var tap_queued := false ## A tap during the cooldown still shoots once it's over
 var burst := 0 ## Volleys fired in the current special burst.
 var hold_speed := 1.0 ## Eases down to hold_slow while the special fires.
 
+@onready var home := position ## Where each stage starts.
+
 
 func _physics_process(delta: float) -> void:
 	if leaving:
 		fly_up(delta)
+		return
+	if entering:
 		return
 	var direction := Vector2.ZERO
 	direction.x = Input.get_axis("left", "right")
@@ -159,6 +165,10 @@ func shoot_special() -> void:
 				shot.target = null # homing replaces mode 7's aim assist
 			burst = (burst + 1) % 5
 			shot_cooldown = 0.12
+		_: # white is plain: just keeps firing the normal pair
+			for side in [-10.0, 10.0]:
+				spawn_shot(side)
+			shot_cooldown = fire_rate
 
 
 ## Three matching powerups: swap to that ship type.
@@ -234,6 +244,37 @@ func fly_up(delta: float) -> void:
 	if position.y < -60.0:
 		hide()
 		set_physics_process(false)
+
+
+## New stage: back to the starting spot in top-down, keeping the ship type.
+func reset() -> void:
+	leaving = false
+	leave_speed = 0.0
+	flying = false
+	fly_velocity = Vector2.ZERO
+	alt = 0.0
+	tilt = 0.0
+	invuln = 0.0
+	held = 0.0
+	burst = 0
+	tap_queued = false
+	locked = false
+	sprite.frame = 1
+	sprite.rotation = 0.0
+	position = home
+	show()
+	set_physics_process(true)
+
+
+## Stage intro: swoop in from below the screen, a little past home, then settle. Can be awaited.
+func fly_in() -> void:
+	entering = true
+	position = Vector2(home.x, get_viewport_rect().size.y + 60.0)
+	var swoop := create_tween()
+	swoop.tween_property(self, "position", home, intro_time) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await swoop.finished
+	entering = false
 
 
 func die() -> void:

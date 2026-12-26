@@ -3,13 +3,13 @@
 [ext_resource type="PackedScene" uid="uid://cow8afirmlkae" path="res://scenes/enemy.tscn" id="1_base"]
 
 [node name="EnemyPurple" unique_id=437831742 instance=ExtResource("1_base")]
+hp = 3.0
 points = 150
 outline = 2
-rams_player = true
-move = 3
-speed = 150.0
+move = 5
+speed = 420.0
 hover_y = 120.0
-fire = 0
+aim_time = 0.7
 
 [node name="Sprite2D" parent="." index="0" unique_id=537712695]
 frame = 21

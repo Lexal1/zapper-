@@ -5,7 +5,7 @@ extends Label
 signal life_counted
 signal score_counted(shown: int)
 
-@export var count_time := 2.0 ## Seconds the score takes to count up to its multiplied total.
+@export var count_time := 1.25 ## Seconds the score takes to count up to its multiplied total.
 
 const TICK := 0.06 ## Seconds between blips (and colour flashes) while counting.
 const COLORS: Array[Color] = [Color.WHITE, Color("ffe040"), Color("ff9030"), Color("60e0ff")]
@@ -26,7 +26,7 @@ func count_up(base: int, multiplier: int) -> void:
 		Hud.pop(self, 1.4, true)
 		life_counted.emit()
 		await get_tree().create_timer(0.4).timeout
-	await get_tree().create_timer(0.4).timeout
+	await get_tree().create_timer(0.25).timeout
 
 	var total := base * multiplier
 	if total > base:
