@@ -53,8 +53,6 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	var mode7: bool = view == View.MODE7 and game != null
-	if mode7:
-		delta *= game.track_speed # braking
 	t += delta
 	match move:
 		Move.STRAIGHT:

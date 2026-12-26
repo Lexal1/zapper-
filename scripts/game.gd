@@ -14,7 +14,7 @@ func gamemode(mode := false):
 	transitioning = true
 	mode7_target = mode
 	if mode:
-		show_banner("TAP Z: SHOOT\nHOLD Z: SPECIAL\nX: BRAKE", 2.4)
+		show_banner("TAP Z: SHOOT\nHOLD Z: SPECIAL", 2.4)
 	animation_player.play("tomode" if mode else "tobase")
 	create_tween().tween_property(self, "mode7_blend", 1.0 if mode else 0.0,
 		animation_player.current_animation_length) \
@@ -56,14 +56,12 @@ const SPAWN_Y := -30.0 ## Logical row enemies spawn on (the far end of the track
 @export_range(0.0, 1.0) var camera_follow := 0.5 ## How much the view pans to follow the ship sideways.
 @export var track_half_width := 250.0 ## Distance from the middle of the track to each rail. The ship can't leave the track.
 @export var min_alt := 24.0 ## Lowest the ship and enemies fly above the floor.
-@export_range(0.1, 1.0) var brake_speed := 0.5 ## Track speed while braking (1 = no slowdown).
 @export var shadow_color := Color(0.0, 0.05, 0.15, 0.45)
 @export_group("")
 
 var mode7_blend := 0.0 ## 0 = top-down, 1 = full mode 7. Tweened during the transition.
 var mode7_target := false ## Mode we're in or heading to (current_mode only flips once the transition ends).
 var camera_x := CENTER_X
-var track_speed := 1.0 ## 1 = full speed, brake_speed = braking. Scales everything that comes at you.
 var ground_speed := 0.0 ## Floor scroll in pixels per second, taken from the Parallax2D's autoscroll.
 
 const NEAREST_DEPTH := 0.5 ## Things that fly past the ship are gone by this depth (drawn at 2x size).
@@ -120,9 +118,7 @@ func height_to_alt(height: float) -> float:
 
 
 func update_mode7(delta: float) -> void:
-	var braking := mode7_target and Input.is_action_pressed("2") and not game_over
-	track_speed = move_toward(track_speed, brake_speed if braking else 1.0, 2.5 * delta)
-	background.scroll_offset.y = fmod(background.scroll_offset.y + ground_speed * track_speed * delta, SCROLL_WRAP)
+	background.scroll_offset.y = fmod(background.scroll_offset.y + ground_speed * delta, SCROLL_WRAP)
 	camera_x = CENTER_X + (player.position.x - CENTER_X) * camera_follow * mode7_blend
 	# Pan the floor with the camera: at near_y the floor moves 1:1 with the ship's row.
 	floor_material.set_shader_parameter("TRANSFORM_ORIGIN",
@@ -185,6 +181,7 @@ func place_visuals(node: Node2D) -> void:
 @onready var score_label: Label = $HUD/Score
 @onready var lives_label: Label = $HUD/Lives
 @onready var banner: Label = $HUD/Banner
+@onready var tally: Label = $HUD/Tally
 @onready var powerup_slots: Array[Node] = $HUD/Powerups.get_children()
 @onready var background: Parallax2D = $SubViewportContainer/SubViewport/Parallax2D
 
@@ -198,15 +195,17 @@ const STAGE_CLEAR := preload("uid://dyd7y2c4ro4cr")
 @onready var type_change_fail_sfx: AudioStreamPlayer = $TypeChangeFailSfx
 @onready var excellent_sfx: AudioStreamPlayer = $ExcellentSfx
 @onready var enemy_shoot_sfx: AudioStreamPlayer = $EnemyShootSfx
+@onready var tally_sfx: AudioStreamPlayer = $TallySfx
 
 var score := 0
+var shown_score := 0 ## What the HUD displays; lags behind score while the tally counts up.
 var powerups: Array[Bullet.Type] = [] ## Collected so far; used up at three.
 var game_over := false
 var stage_cleared := false
 
 
 func _ready() -> void:
-	# Scroll the floor ourselves, so braking can change its speed smoothly.
+	# Scroll the floor ourselves, so it can ease to a stop.
 	ground_speed = background.autoscroll.y
 	background.autoscroll = Vector2.ZERO
 	shadows.draw.connect(_on_shadows_draw)
@@ -231,11 +230,12 @@ func enemy_shot() -> void:
 
 func add_score(points: int) -> void:
 	score += points
+	shown_score += points
 	update_hud()
 
 
 func update_hud() -> void:
-	score_label.text = "SCORE %d" % score
+	score_label.text = "SCORE %d" % shown_score
 	lives_label.text = "LIVES %d" % lives
 
 
@@ -339,6 +339,75 @@ func stage_clear() -> void:
 	player.fly_away()
 	stop_background()
 	show_banner("STAGE CLEAR!")
+	tally_lives()
+
+
+# --- end of level tally ------------------------------------------------------
+
+@export var tally_count_time := 2.0 ## Seconds the score takes to count up to its multiplied total.
+
+const TALLY_TICK := 0.06 ## Seconds between blips (and colour flashes) while counting.
+const TALLY_COLORS: Array[Color] = [Color.WHITE, Color("ffe040"), Color("ff9030"), Color("60e0ff")]
+
+
+## Multiplies the score by the lives left: the multiplier ticks up one life at a
+## time, then the score races up to the new total.
+func tally_lives() -> void:
+	await get_tree().create_timer(2.0).timeout
+	var base := score
+	tally.text = "%d" % base
+	tally.show()
+	await get_tree().create_timer(0.5).timeout
+	for i in lives:
+		tally.text = "%d x %d" % [base, i + 1]
+		play_tally_blip(1.0 + i * 0.2)
+		pop(tally, 1.4)
+		pop(lives_label, 1.3)
+		await get_tree().create_timer(0.4).timeout
+	await get_tree().create_timer(0.4).timeout
+
+	var total := base * lives
+	score += total - base
+	if total > base:
+		var count := create_tween()
+		count.tween_method(show_tally_count.bind(base, total), 0.0, 1.0, tally_count_time)
+		await count.finished
+	# Land on the real score, including anything scored during the count.
+	shown_score = score
+	update_hud()
+	tally.text = "TOTAL %d" % score
+	tally.modulate = TALLY_COLORS[1]
+	score_label.modulate = Color.WHITE
+	excellent_sfx.play()
+	pop(tally, 1.6)
+	pop(score_label, 1.3)
+
+
+## One frame of the count up; progress goes from 0 to 1.
+func show_tally_count(progress: float, from: int, to: int) -> void:
+	shown_score = from + roundi((to - from) * ease(progress, -1.6)) # ease in and out
+	update_hud()
+	tally.text = "%d" % shown_score
+	var tick := int(progress * tally_count_time / TALLY_TICK)
+	if tick != tally.get_meta("tick", -1):
+		tally.set_meta("tick", tick)
+		tally.modulate = TALLY_COLORS[tick % TALLY_COLORS.size()]
+		score_label.modulate = tally.modulate
+		play_tally_blip(1.0 + progress)
+
+
+func play_tally_blip(pitch: float) -> void:
+	tally_sfx.pitch_scale = pitch
+	tally_sfx.play()
+
+
+## Makes a label jump up in size and settle back.
+func pop(label: Label, amount: float) -> void:
+	# The HUD labels grow from the left edge, so they stay on screen.
+	label.pivot_offset = Vector2(label.size.x / 2.0 if label == tally else 0.0, label.size.y / 2.0)
+	label.scale = Vector2.ONE * amount
+	create_tween().tween_property(label, "scale", Vector2.ONE, 0.25) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _on_wave_runner_wave_started(number: int, final: bool) -> void:

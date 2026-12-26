@@ -3,8 +3,9 @@ extends Area2D
 ## Any bullet, friendly or hostile. Its collision mask decides who it can hit:
 ## player_bullet.tscn hits enemies, enemy_bullet.tscn hits the player.
 
-## Order matches the bullet part of the sprite sheet: basic colours down the left, mixed down the right.
-enum Type { RED, BLUE, YELLOW, GREEN, PURPLE, ORANGE }
+## Order matches the bullet part of the sprite sheet: basic colours down the left, then mixed, then white.
+## White is plain: it never combines, isn't swallowed by green, and has no strengths.
+enum Type { RED, BLUE, YELLOW, GREEN, PURPLE, ORANGE, WHITE }
 enum Outline { NONE, RED, BLUE, YELLOW } ## An enemy's outline colour, used for weaknesses.
 
 ## Which outlines each bullet type is effective against. Mixed colours get both of their parents'.
@@ -30,10 +31,12 @@ const MIX_DAMAGE := 1.0
 const PURPLE_SPEED := 420.0
 const PURPLE_BOUNCES := 3 ## Ricochets before it can leave the screen.
 
-const GREEN_RISE := 110.0 ## How fast the blob drifts up the screen.
-const GREEN_LOOP_SPEED := 230.0 ## Speed around its loop-de-loops.
-const GREEN_LOOP_RATE := 6.0 ## Radians per second around the loops.
-const GREEN_MAX_EATEN := 4 ## Enemy bullets it can swallow; each makes it bigger and stronger.
+const GREEN_SPEED := 150.0
+const GREEN_TURN_TIME := 0.7 ## Seconds between picking new random directions.
+const GREEN_TURN_RATE := 5.0 ## Radians per second it can turn, so it swerves instead of snapping.
+const GREEN_LIFETIME := 7.0 ## Seconds, in case it never wanders off screen.
+const GREEN_MAX_EATEN := 8 ## Enemy bullets it can swallow.
+const GREEN_BITES_PER_SIZE := 2 ## Bullets swallowed per growth step.
 
 const ORANGE_SHARDS := 8
 const ORANGE_SPEED := 200.0
@@ -60,6 +63,8 @@ var target_offset := 0.0 ## Aims this far to the side of the target, so volleys 
 var already_hit: Array[Node] = []
 var t := 0.0
 var bounces := 0 ## Ricochets left.
+var wander_angle := 0.0 ## Green: direction it's turning toward.
+var wander_timer := 0.0
 var eaten := 0 ## Green: enemy bullets swallowed so far.
 var lifetime := INF ## Seconds until it fizzles out.
 var spin := 0.0 ## Unsnapped spin angle; the sprite shows it rounded to 90°.
@@ -100,12 +105,10 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	var mode7: bool = game != null and game.mode7_target
-	if mode7 and is_in_group("enemy_bullets"):
-		delta *= game.track_speed # braking
 	if homing > 0.0:
 		home_in(delta)
 	if type == Type.GREEN:
-		velocity = Vector2.UP * GREEN_RISE + Vector2.from_angle(t * GREEN_LOOP_RATE) * GREEN_LOOP_SPEED
+		wander(delta)
 	position += velocity * delta
 	if is_instance_valid(target) and target.position.y < position.y:
 		position.x = move_toward(position.x, target.position.x + target_offset, steer_speed * delta)
@@ -156,7 +159,7 @@ func touch_enemy_bullets() -> void:
 		return
 	var reach := MIX_RADIUS * scale.x
 	for other: Bullet in get_tree().get_nodes_in_group("enemy_bullets"):
-		if other.is_queued_for_deletion() or position.distance_squared_to(other.position) > reach * reach \
+		if other.type == Type.WHITE or other.is_queued_for_deletion() or position.distance_squared_to(other.position) > reach * reach \
 				or not Bullet.same_height(self, other):
 			continue
 		if type == Type.GREEN:
@@ -182,19 +185,32 @@ func mix(other: Bullet) -> void:
 		Type.PURPLE: # shoots off diagonally, so it zigzags around the screen
 			bounces = PURPLE_BOUNCES
 			velocity = Vector2.UP.rotated(randf_range(0.5, 1.0) * [-1.0, 1.0].pick_random()) * PURPLE_SPEED
-		Type.GREEN: # a hungry blob, looping up the screen
-			t = 0.0
+		Type.GREEN: # a hungry blob that wanders around and hurts everyone
 			pierce = true
+			lifetime = t + GREEN_LIFETIME
+			velocity = Vector2.from_angle(randf() * TAU) * GREEN_SPEED
+			collision_mask |= 1 # the player too
+			z_index = 10 # in front, like other bullets that can hurt you
 		Type.ORANGE:
 			explode()
 
 
-## Green: every bullet swallowed makes it bigger and hit harder.
+## Green: keeps swerving toward new random directions.
+func wander(delta: float) -> void:
+	wander_timer -= delta
+	if wander_timer <= 0.0:
+		wander_timer = GREEN_TURN_TIME
+		wander_angle = randf() * TAU
+	velocity = Vector2.from_angle(rotate_toward(velocity.angle(), wander_angle, GREEN_TURN_RATE * delta)) * GREEN_SPEED
+
+
+## Green: grows and hits harder after every few bullets swallowed.
 func eat(other: Bullet) -> void:
 	other.queue_free()
 	eaten += 1
-	damage += MIX_DAMAGE
-	scale = Vector2.ONE * (1.0 + eaten * 0.5)
+	if eaten % GREEN_BITES_PER_SIZE == 0:
+		damage += MIX_DAMAGE
+		scale += Vector2.ONE * 0.5 # one more screen pixel per sprite pixel
 
 
 ## Orange: bursts into a ring of short-lived bullets that hurt everyone.
@@ -238,8 +254,9 @@ func ricochet(mode7: bool) -> void:
 
 
 func update_frame() -> void:
-	var column := 3 if type >= Type.GREEN else 0
-	sprite.frame = (type % 3) * 6 + column + int(t * anim_fps) % 3
+	@warning_ignore("integer_division")
+	var column := type / 3 * 3 # three colours per column, three frames each
+	sprite.frame = type % 3 * sprite.hframes + column + int(t * anim_fps) % 3
 
 
 ## The collision mask already limits this to enemies or the player.

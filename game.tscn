@@ -194,6 +194,11 @@ stream = ExtResource("12_fail")
 stream = ExtResource("13_excellent")
 volume_db = 3.0
 
+[node name="TallySfx" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("11_kill")
+volume_db = -10.0
+max_polyphony = 4
+
 [node name="EnemyShootSfx" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("14_enemy_shoot")
 volume_db = -8.0
@@ -318,6 +323,24 @@ theme_override_colors/font_outline_color = Color(0.0627, 0.0627, 0.1882, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 32
 text = "WAVE 1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Tally" type="Label" parent="HUD"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = 30.0
+offset_right = 200.0
+offset_bottom = 70.0
+theme_override_colors/font_outline_color = Color(0.0627, 0.0627, 0.1882, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 28
+text = "0"
 horizontal_alignment = 1
 vertical_alignment = 1
 

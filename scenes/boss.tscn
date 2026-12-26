@@ -16,6 +16,7 @@ move = 2
 speed = 60.0
 sine_width = 200.0
 fire = 3
+bullet_type = 6
 fire_rate = 0.2
 bullet_speed = 160.0
 bullet_count = 3

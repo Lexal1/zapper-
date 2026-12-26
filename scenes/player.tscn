@@ -21,23 +21,15 @@ hframes = 10
 vframes = 10
 frame = 1
 
-[node name="DashTimer" type="Timer" parent="." unique_id=696719160]
-wait_time = 0.1
-one_shot = true
-
-[node name="DashCooldown" type="Timer" parent="DashTimer" unique_id=1073313984]
-
 [node name="Collision" type="CollisionShape2D" parent="." unique_id=1934327173]
 shape = SubResource("CircleShape2D_hitbox")
 
-[node name="ShootSfx" type="AudioStreamPlayer" parent="."]
+[node name="ShootSfx" type="AudioStreamPlayer" parent="." unique_id=604262506]
 stream = ExtResource("3_shoot")
 
-[node name="DieSfx" type="AudioStreamPlayer" parent="."]
+[node name="DieSfx" type="AudioStreamPlayer" parent="." unique_id=912875541]
 stream = ExtResource("4_die")
 volume_db = -4.0
 
-[node name="TypeChangeSfx" type="AudioStreamPlayer" parent="."]
+[node name="TypeChangeSfx" type="AudioStreamPlayer" parent="." unique_id=1726692693]
 stream = ExtResource("5_change")
-
-[connection signal="timeout" from="DashTimer" to="." method="_on_dash_timer_timeout"]

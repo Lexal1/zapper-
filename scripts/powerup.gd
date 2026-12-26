@@ -29,7 +29,7 @@ func _physics_process(delta: float) -> void:
 	var min_x := 24.0
 	var max_x := screen.x - 24.0
 	if mode7:
-		position.y += mode7_speed * game.track_speed * delta
+		position.y += mode7_speed * delta
 		if alt < game.min_alt: # dropped in top-down: lift it to where the ship can fly
 			alt = move_toward(alt, game.min_alt, 60.0 * delta)
 		min_x = game.CENTER_X - game.track_half_width

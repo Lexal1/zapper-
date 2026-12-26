@@ -3,15 +3,12 @@ extends CharacterBody2D
 const SPEED = 200.0
 const ROTATION_SPEED = 1.0 # Adjust for smoother/faster rotation
 
-@export_range(0.0, 1.0) var slow_multiplier := 0.5 ## Speed multiplier while the slow button is held.
 @export var shot_scene: PackedScene = preload("res://scenes/player_bullet.tscn")
 @export var bullet_type := Bullet.Type.YELLOW
 @export var shot_speed := 700.0
 @export var fire_rate := 0.25 ## Fastest tapping fires, in seconds between shots.
 @export var invuln_time := 2.0
 @export var rotation_step := PI / 16 ## Sprite rotation snap. PSX GPU can rotate freely (0); PI / 8 = strict SNES-style frames.
-@export var roll_time := 0.3 ## How long the dash barrel roll lasts.
-@export var roll_distance := 60.0 ## Extra sideways pixels a dash roll carries you, on top of normal movement.
 @export var bank_angle := deg_to_rad(30) ## Mode 7: how far the ship banks when strafing.
 
 @export_group("Hold fire")
@@ -33,15 +30,12 @@ const ROTATION_SPEED = 1.0 # Adjust for smoother/faster rotation
 
 signal hit_taken
 
-@onready var dash_timer: Timer = $DashTimer
-@onready var dash_cooldown: Timer = $DashTimer/DashCooldown
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var shoot_sfx: AudioStreamPlayer = $ShootSfx
 @onready var die_sfx: AudioStreamPlayer = $DieSfx
 @onready var type_change_sfx: AudioStreamPlayer = $TypeChangeSfx
 
 var current_rotation_velocity: float = 0.0
-var facing_right := true ## Last left/right pressed. Dashing with neither held goes this way.
 var locked := false
 var shot_cooldown := 0.0
 var invuln := 0.0
@@ -49,8 +43,6 @@ var dead := false
 var leaving := false ## Stage clear: flies up off screen, no control.
 var leave_speed := 0.0
 var tilt := 0.0 ## Smooth bank angle; the sprite shows it snapped to fixed steps.
-var roll := 0.0 ## Time left in the current dash roll.
-var roll_dir := 1.0 ## 1 = rolling right, -1 = rolling left.
 var alt := 0.0 ## Mode 7 altitude. Up/down changes this instead of y, so the ship can fly anywhere on screen.
 var flying := false ## True while up/down drives altitude (mode 7 and its transitions).
 var fly_velocity := Vector2.ZERO ## Mode 7 steering, with a little drift.
@@ -59,8 +51,6 @@ var tap_queued := false ## A tap during the cooldown still shoots once it's over
 var burst := 0 ## Volleys fired in the current special burst.
 var hold_speed := 1.0 ## Eases down to hold_slow while the special fires.
 
-## Frames of a roll to the right: bank right, underside, bank left. Reversed for left.
-const ROLL_FRAMES := [2, 3, 0]
 
 func _physics_process(delta: float) -> void:
 	if leaving:
@@ -71,38 +61,19 @@ func _physics_process(delta: float) -> void:
 	direction.y = Input.get_axis("up", "down")
 
 	if locked == false:
-		if Input.is_action_just_pressed("left"):
-			facing_right = false
-		if Input.is_action_just_pressed("right"):
-			facing_right = true
-		if Input.is_action_just_pressed("3"):
-			try_dash(direction.x > 0.0 if direction.x != 0.0 else facing_right)
-
-		roll = max(roll - delta, 0.0)
-		var roll_progress := 1.0 - roll / roll_time
-		var roll_eased := (1.0 - cos(roll_progress * PI)) * 0.5 ## Sine ease-in-out of the roll.
 		if get_parent().current_mode == false:
 			tilt = lerp_angle(tilt, 0, ROTATION_SPEED * delta * 4)
-			if roll > 0.0:
-				var i := mini(int(roll_eased * ROLL_FRAMES.size()), ROLL_FRAMES.size() - 1)
-				if roll_dir < 0.0:
-					i = ROLL_FRAMES.size() - 1 - i
-				sprite.frame = ROLL_FRAMES[i]
-			else:
-				match direction.x:
-					1.0:
-						sprite.frame = 2
-					-1.0:
-						sprite.frame = 0
-					_:
-						sprite.frame = 1
+			match direction.x:
+				1.0:
+					sprite.frame = 2
+				-1.0:
+					sprite.frame = 0
+				_:
+					sprite.frame = 1
 		else:
 			# Chase view: bank into the strafe, level out when you let go.
 			tilt = lerp_angle(tilt, direction.x * bank_angle, ROTATION_SPEED * delta * 6)
-		var spin := 0.0
-		if roll > 0.0 and get_parent().current_mode == true:
-			spin = roll_eased * TAU * roll_dir
-		sprite.rotation = snappedf(tilt + spin, rotation_step)
+		sprite.rotation = snappedf(tilt, rotation_step)
 
 	var game := get_parent()
 	var screen := get_viewport_rect().size
@@ -120,7 +91,6 @@ func _physics_process(delta: float) -> void:
 	hold_speed = move_toward(hold_speed, hold_slow, 3.0 * delta) if held >= hold_delay else 1.0
 	velocity = direction.normalized() * SPEED
 	if flying:
-		# The brake slows the track instead of the ship (see game.gd).
 		fly_velocity = fly_velocity.move_toward(direction.limit_length() * fly_speed * hold_speed, fly_accel * delta)
 		velocity = fly_velocity
 		# Limits ease in with the view change, so the ship doesn't jump.
@@ -130,12 +100,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 	else:
 		fly_velocity = Vector2.ZERO
-		velocity *= minf(hold_speed, slow_multiplier if Input.is_action_pressed("2") else 1.0)
-	if roll > 0.0:
-		# Sine ease-in-out: speeds up, peaks mid-roll, glides back to normal speed.
-		# This is the derivative of roll_distance * roll_eased, so the roll covers exactly roll_distance.
-		var t := 1.0 - roll / roll_time
-		velocity.x += roll_dir * roll_distance * PI * 0.5 * sin(t * PI) / roll_time
+		velocity *= hold_speed
 	move_and_slide()
 	position.x = clampf(position.x,
 		lerpf(24.0, game.CENTER_X - game.track_half_width, game.mode7_blend),
@@ -246,7 +211,7 @@ func find_target() -> Node2D:
 
 
 func hit() -> void:
-	if invuln > 0.0 or roll > 0.0 or dead or leaving:
+	if invuln > 0.0 or dead or leaving:
 		return
 	invuln = invuln_time
 	get_tree().call_group("enemy_bullets", "queue_free")
@@ -256,7 +221,6 @@ func hit() -> void:
 ## Stage clear: take control away and fly up off the top of the screen.
 func fly_away() -> void:
 	leaving = true
-	roll = 0.0
 	invuln = 0.0
 	sprite.visible = true
 	sprite.rotation = 0.0
@@ -278,17 +242,6 @@ func die() -> void:
 	set_physics_process(false)
 
 
-func try_dash(right: bool) -> void:
-	if roll > 0.0:
-		return
-	roll = roll_time
-	roll_dir = 1.0 if right else -1.0
-
-
-func _on_dash_timer_timeout() -> void:
-	pass
-
-
 func _on_game_mode_changed(mode: Variant) -> void:
 	if mode == true:
 		sprite.frame = 11
@@ -298,5 +251,4 @@ func _on_game_mode_changed(mode: Variant) -> void:
 
 func _on_game_mode_changing() -> void:
 	locked = true
-	roll = 0.0
 	sprite.frame = 10
