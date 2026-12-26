@@ -38,11 +38,11 @@ var fire_timer := 0.0
 var start_x := 0.0
 var dive_timer := 0.0
 var dive_velocity := Vector2.ZERO
-var alt := 0.0 ## Mode 7 altitude (see game.gd); set by the wave runner.
+var alt := 0.0 ## Mode 7 altitude (see mode7.gd); set by the wave runner.
 var aim_angle := 0.0 ## DIVE: smooth facing; the sprite shows it snapped by rotation_step.
 
 @onready var sprite: Sprite2D = $Sprite2D
-@onready var game := get_tree().get_first_node_in_group("game")
+@onready var mode7: Mode7 = get_tree().get_first_node_in_group("mode7")
 
 
 func _ready() -> void:
@@ -52,7 +52,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var mode7: bool = view == View.MODE7 and game != null
+	var in_mode7: bool = view == View.MODE7 and mode7 != null
 	t += delta
 	match move:
 		Move.STRAIGHT:
@@ -69,14 +69,14 @@ func _physics_process(delta: float) -> void:
 	if not get_viewport_rect().grow(60).has_point(position) and position.y > 0.0:
 		queue_free() # flew off screen
 		return
-	if mode7:
-		if game.is_past_camera(position.y):
+	if in_mode7:
+		if mode7.is_past_camera(position.y):
 			queue_free() # flew past the ship
 			return
 		# Heights can line up after the first touch, so keep checking.
 		for body in get_overlapping_bodies():
 			_on_body_entered(body)
-		if position.y > game.near_y * 0.6:
+		if position.y > mode7.near_y * 0.6:
 			return # too close for a fair shot
 
 	fire_timer -= delta

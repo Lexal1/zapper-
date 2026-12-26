@@ -13,10 +13,10 @@ const FRAMES := {
 @export var fall_speed := 90.0
 @export var mode7_speed := 170.0 ## Speed down the track in mode 7.
 
-var alt := 0.0 ## Mode 7 altitude (see game.gd).
+var alt := 0.0 ## Mode 7 altitude (see mode7.gd).
 
 @onready var sprite: Sprite2D = $Sprite2D
-@onready var game := get_tree().get_first_node_in_group("game")
+@onready var mode7: Mode7 = get_tree().get_first_node_in_group("mode7")
 
 
 func _ready() -> void:
@@ -24,29 +24,29 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var mode7: bool = game != null and game.mode7_target
+	var in_mode7: bool = mode7 != null and mode7.target_mode
 	var screen := get_viewport_rect().size
 	var min_x := 24.0
 	var max_x := screen.x - 24.0
-	if mode7:
+	if in_mode7:
 		position.y += mode7_speed * delta
-		if alt < game.min_alt: # dropped in top-down: lift it to where the ship can fly
-			alt = move_toward(alt, game.min_alt, 60.0 * delta)
-		min_x = game.CENTER_X - game.track_half_width
-		max_x = game.CENTER_X + game.track_half_width
+		if alt < mode7.min_alt: # dropped in top-down: lift it to where the ship can fly
+			alt = move_toward(alt, mode7.min_alt, 60.0 * delta)
+		min_x = mode7.CENTER_X - mode7.track_half_width
+		max_x = mode7.CENTER_X + mode7.track_half_width
 	else:
-		if alt != 0.0 and game.mode7_blend == 0.0: # back in top-down: same as the ship
+		if alt != 0.0 and mode7.blend == 0.0: # back in top-down: same as the ship
 			position.y -= alt
 			alt = 0.0
 		position.y += fall_speed * delta
 	# Ease back to where the ship can reach it.
 	position.x = move_toward(position.x, clampf(position.x, min_x, max_x), 120.0 * delta)
 
-	if position.y > screen.y + 40.0 or (mode7 and game.is_past_camera(position.y)):
+	if position.y > screen.y + 40.0 or (in_mode7 and mode7.is_past_camera(position.y)):
 		queue_free()
 		return
 	for body in get_overlapping_bodies():
 		if body.is_in_group("player") and not body.dead and not body.leaving and Bullet.same_height(self, body):
-			get_tree().call_group("game", "collect_powerup", type)
+			get_tree().call_group("powerup_slots", "collect_powerup", type)
 			queue_free()
 			return

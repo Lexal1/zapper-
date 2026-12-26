@@ -37,14 +37,14 @@ func run() -> void:
 
 
 ## Switches the game in/out of mode 7 between waves and waits for the transition.
-func set_mode(mode7: bool) -> void:
-	var game := get_tree().get_first_node_in_group("game")
-	if game == null or not game.has_method("gamemode"):
+func set_mode(in_mode7: bool) -> void:
+	var mode7: Mode7 = get_tree().get_first_node_in_group("mode7")
+	if mode7 == null:
 		return
-	while _alive() and game.transitioning:
+	while _alive() and mode7.transitioning:
 		await get_tree().process_frame
-	if _alive() and game.current_mode != mode7:
-		await game.gamemode(mode7)
+	if _alive() and mode7.current_mode != in_mode7:
+		await mode7.gamemode(in_mode7)
 
 
 func play_wave(wave: Wave) -> void:
@@ -59,7 +59,7 @@ func play_wave(wave: Wave) -> void:
 	await wait(wave.pause_after)
 
 
-func play_event(e: SpawnEvent, mode7: bool) -> void:
+func play_event(e: SpawnEvent, in_mode7: bool) -> void:
 	await wait(e.delay)
 	for k in e.count:
 		if not _alive():
@@ -67,15 +67,15 @@ func play_event(e: SpawnEvent, mode7: bool) -> void:
 		var width := get_viewport().get_visible_rect().size.x
 		var enemy: Node2D = e.enemy.instantiate()
 		var enemy_mode7: bool = enemy.get("view") == 1 # Enemy.View.MODE7
-		if enemy_mode7 != mode7:
+		if enemy_mode7 != in_mode7:
 			push_warning("%s is a %s enemy; skipped in a %s wave." % [enemy.name,
-				"mode 7" if enemy_mode7 else "top-down", "mode 7" if mode7 else "top-down"])
+				"mode 7" if enemy_mode7 else "top-down", "mode 7" if in_mode7 else "top-down"])
 			enemy.free()
 			return
 		enemy.position = Vector2(clampf(e.x + e.x_step * k, 0.0, 1.0) * width, -30)
-		var game := get_tree().get_first_node_in_group("game")
-		if mode7 and game:
-			enemy.set("alt", game.height_to_alt(clampf(e.height + e.height_step * k, 0.0, 1.0)))
+		var mode7: Mode7 = get_tree().get_first_node_in_group("mode7")
+		if in_mode7 and mode7:
+			enemy.set("alt", mode7.height_to_alt(clampf(e.height + e.height_step * k, 0.0, 1.0)))
 		spawn_parent.add_child(enemy)
 		await wait(e.interval)
 

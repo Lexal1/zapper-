@@ -15,6 +15,11 @@
 [ext_resource type="AudioStream" uid="uid://ct7wen0x3qinc" path="res://assets/audio/EXCELLENT!.wav" id="13_excellent"]
 [ext_resource type="AudioStream" uid="uid://bodlt4ny63spo" path="res://assets/audio/enemy shoot.wav" id="14_enemy_shoot"]
 [ext_resource type="AudioStream" uid="uid://dk52ceasjc67o" path="res://assets/audio/type change.wav" id="15_extra_life"]
+[ext_resource type="Script" uid="uid://dvsp8ibl65yhk" path="res://scripts/mode7.gd" id="16_mode7"]
+[ext_resource type="Script" uid="uid://dghfy84a6sron" path="res://scripts/shadows.gd" id="17_shadows"]
+[ext_resource type="Script" uid="uid://c2gnheda3nyjh" path="res://scripts/hud.gd" id="18_hud"]
+[ext_resource type="Script" uid="uid://dp4mxedrlyspp" path="res://scripts/powerup_slots.gd" id="19_slots"]
+[ext_resource type="Script" uid="uid://b8edvag34k0tc" path="res://scripts/tally.gd" id="20_tally"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_g4v7s"]
 shader = ExtResource("1_fc0e3")
@@ -34,32 +39,12 @@ shader_parameter/RAIL_B = Color(0.82, 0.06, 0.3, 1)
 shader_parameter/OFF_TRACK = Color(0, 0.1, 0.3, 0.55)
 shader_parameter/FOG = 0.6
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_slot1"]
-atlas = ExtResource("9_sheet")
-region = Rect2(120, 28, 24, 15)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_slot2"]
-atlas = ExtResource("9_sheet")
-region = Rect2(120, 28, 24, 15)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_slot3"]
-atlas = ExtResource("9_sheet")
-region = Rect2(120, 28, 24, 15)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_snes"]
-shader = ExtResource("8_snes")
-shader_parameter/pixel_size = 1.0
-shader_parameter/color_levels = 32.0
-shader_parameter/psx_dither = true
-shader_parameter/dither_strength = 2.0
-shader_parameter/scanlines = 0.0
-
 [sub_resource type="Animation" id="Animation_ryrav"]
 length = 0.001
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("SubViewportContainer:material:shader_parameter/TRANSFORM_Y")
+tracks/0/path = NodePath(".:material:shader_parameter/TRANSFORM_Y")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -71,7 +56,7 @@ tracks/0/keys = {
 tracks/1/type = "value"
 tracks/1/imported = false
 tracks/1/enabled = true
-tracks/1/path = NodePath("SubViewportContainer:material:shader_parameter/DEPTH")
+tracks/1/path = NodePath(".:material:shader_parameter/DEPTH")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
@@ -87,7 +72,7 @@ length = 2.5000000000000004
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("SubViewportContainer:material:shader_parameter/TRANSFORM_Y")
+tracks/0/path = NodePath(".:material:shader_parameter/TRANSFORM_Y")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -99,7 +84,7 @@ tracks/0/keys = {
 tracks/1/type = "value"
 tracks/1/imported = false
 tracks/1/enabled = true
-tracks/1/path = NodePath("SubViewportContainer:material:shader_parameter/DEPTH")
+tracks/1/path = NodePath(".:material:shader_parameter/DEPTH")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
@@ -129,7 +114,7 @@ length = 2.5000000000000004
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("SubViewportContainer:material:shader_parameter/TRANSFORM_Y")
+tracks/0/path = NodePath(".:material:shader_parameter/TRANSFORM_Y")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
@@ -141,7 +126,7 @@ tracks/0/keys = {
 tracks/1/type = "value"
 tracks/1/imported = false
 tracks/1/enabled = true
-tracks/1/path = NodePath("SubViewportContainer:material:shader_parameter/DEPTH")
+tracks/1/path = NodePath(".:material:shader_parameter/DEPTH")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
@@ -172,6 +157,26 @@ _data = {
 &"tomode": SubResource("Animation_j5wjh")
 }
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_slot1"]
+atlas = ExtResource("9_sheet")
+region = Rect2(120, 28, 24, 15)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slot2"]
+atlas = ExtResource("9_sheet")
+region = Rect2(120, 28, 24, 15)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slot3"]
+atlas = ExtResource("9_sheet")
+region = Rect2(120, 28, 24, 15)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_snes"]
+shader = ExtResource("8_snes")
+shader_parameter/pixel_size = 1.0
+shader_parameter/color_levels = 32.0
+shader_parameter/psx_dither = true
+shader_parameter/dither_strength = 2.0
+shader_parameter/scanlines = 0.0
+
 [node name="Game" type="Node2D" unique_id=1220258468 groups=["game"]]
 texture_filter = 1
 script = ExtResource("1_7jktm")
@@ -195,13 +200,8 @@ stream = ExtResource("12_fail")
 stream = ExtResource("13_excellent")
 volume_db = 3.0
 
-[node name="ExtraLifeSfx" type="AudioStreamPlayer" parent="."]
+[node name="ExtraLifeSfx" type="AudioStreamPlayer" parent="." unique_id=542673332]
 stream = ExtResource("15_extra_life")
-
-[node name="TallySfx" type="AudioStreamPlayer" parent="." unique_id=232058096]
-stream = ExtResource("11_kill")
-volume_db = -10.0
-max_polyphony = 4
 
 [node name="EnemyShootSfx" type="AudioStreamPlayer" parent="." unique_id=1214145220]
 stream = ExtResource("14_enemy_shoot")
@@ -229,10 +229,11 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 color = Color(0.15294118, 0.7294118, 0.85882354, 1)
 
-[node name="SubViewportContainer" type="SubViewportContainer" parent="." unique_id=946683649]
+[node name="SubViewportContainer" type="SubViewportContainer" parent="." unique_id=946683649 groups=["mode7"]]
 material = SubResource("ShaderMaterial_g4v7s")
 offset_right = 40.0
 offset_bottom = 40.0
+script = ExtResource("16_mode7")
 
 [node name="SubViewport" type="SubViewport" parent="SubViewportContainer" unique_id=1660985540]
 disable_3d = true
@@ -253,16 +254,21 @@ scale = Vector2(2, 2)
 texture = ExtResource("3_feb5d")
 centered = false
 
-[node name="Shadows" type="Node2D" parent="." unique_id=751390785]
+[node name="Shadows" type="Node2D" parent="SubViewportContainer" unique_id=751390785]
+script = ExtResource("17_shadows")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="SubViewportContainer" unique_id=145239991]
+libraries/ = SubResource("AnimationLibrary_vef74")
 
 [node name="Player" parent="." unique_id=1065898688 instance=ExtResource("5_7jktm")]
-position = Vector2(300, 400)
+position = Vector2(320, 400)
 
 [node name="WaveRunner" type="Node" parent="." unique_id=1600955345]
 script = ExtResource("6_runner")
 level = ExtResource("7_level")
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1078102302]
+script = ExtResource("18_hud")
 
 [node name="Score" type="Label" parent="HUD" unique_id=92040039]
 offset_left = 10.0
@@ -280,13 +286,14 @@ theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 20
 text = "LIVES 3"
 
-[node name="Powerups" type="VBoxContainer" parent="HUD" unique_id=1720447767]
+[node name="Powerups" type="VBoxContainer" parent="HUD" unique_id=1720447767 groups=["powerup_slots"]]
 offset_left = 10.0
 offset_top = 62.0
 offset_right = 58.0
 offset_bottom = 164.0
 mouse_filter = 2
 theme_override_constants/separation = 6
+script = ExtResource("19_slots")
 
 [node name="Slot1" type="TextureRect" parent="HUD/Powerups" unique_id=136675585]
 custom_minimum_size = Vector2(48, 30)
@@ -347,6 +354,12 @@ theme_override_font_sizes/font_size = 28
 text = "0"
 horizontal_alignment = 1
 vertical_alignment = 1
+script = ExtResource("20_tally")
+
+[node name="BlipSfx" type="AudioStreamPlayer" parent="HUD/Tally" unique_id=232058096]
+stream = ExtResource("11_kill")
+volume_db = -10.0
+max_polyphony = 4
 
 [node name="SNESFilter" type="CanvasLayer" parent="." unique_id=390492427]
 layer = 10
@@ -361,11 +374,12 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=145239991]
-libraries/ = SubResource("AnimationLibrary_vef74")
-
-[connection signal="mode_changed" from="." to="Player" method="_on_game_mode_changed"]
-[connection signal="mode_changing" from="." to="Player" method="_on_game_mode_changing"]
+[connection signal="mode_changed" from="SubViewportContainer" to="Player" method="_on_game_mode_changed"]
+[connection signal="mode_changing" from="SubViewportContainer" to="Player" method="_on_game_mode_changing"]
+[connection signal="transition_started" from="SubViewportContainer" to="." method="_on_mode7_transition_started"]
 [connection signal="hit_taken" from="Player" to="." method="_on_player_hit_taken"]
 [connection signal="level_finished" from="WaveRunner" to="." method="_on_wave_runner_level_finished"]
 [connection signal="wave_started" from="WaveRunner" to="." method="_on_wave_runner_wave_started"]
+[connection signal="set_completed" from="HUD/Powerups" to="." method="_on_powerups_set_completed"]
+[connection signal="life_counted" from="HUD/Tally" to="." method="_on_tally_life_counted"]
+[connection signal="score_counted" from="HUD/Tally" to="." method="_on_tally_score_counted"]

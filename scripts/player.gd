@@ -34,6 +34,7 @@ signal hit_taken
 @onready var shoot_sfx: AudioStreamPlayer = $ShootSfx
 @onready var die_sfx: AudioStreamPlayer = $DieSfx
 @onready var type_change_sfx: AudioStreamPlayer = $TypeChangeSfx
+@onready var mode7: Mode7 = get_tree().get_first_node_in_group("mode7")
 
 var current_rotation_velocity: float = 0.0
 var locked := false
@@ -61,7 +62,7 @@ func _physics_process(delta: float) -> void:
 	direction.y = Input.get_axis("up", "down")
 
 	if locked == false:
-		if get_parent().current_mode == false:
+		if mode7.current_mode == false:
 			tilt = lerp_angle(tilt, 0, ROTATION_SPEED * delta * 4)
 			match direction.x:
 				1.0:
@@ -75,15 +76,14 @@ func _physics_process(delta: float) -> void:
 			tilt = lerp_angle(tilt, direction.x * bank_angle, ROTATION_SPEED * delta * 6)
 		sprite.rotation = snappedf(tilt, rotation_step)
 
-	var game := get_parent()
 	var screen := get_viewport_rect().size
 	# Entering mode 7: move the ship to the chase distance and turn its screen height
 	# into altitude, so it doesn't jump. Back in top-down: turn altitude back into y.
-	if game.mode7_target and not flying:
+	if mode7.target_mode and not flying:
 		flying = true
-		alt += game.near_y - position.y
-		position.y = game.near_y
-	elif flying and not game.mode7_target and game.mode7_blend == 0.0:
+		alt += mode7.near_y - position.y
+		position.y = mode7.near_y
+	elif flying and not mode7.target_mode and mode7.blend == 0.0:
 		flying = false
 		position.y -= alt
 		alt = 0.0
@@ -95,16 +95,16 @@ func _physics_process(delta: float) -> void:
 		velocity = fly_velocity
 		# Limits ease in with the view change, so the ship doesn't jump.
 		alt = clampf(alt - velocity.y * delta,
-			lerpf(game.alt_for_screen_y(screen.y - 24.0), game.min_alt, game.mode7_blend),
-			lerpf(game.alt_for_screen_y(24.0), game.max_alt(), game.mode7_blend))
+			lerpf(mode7.alt_for_screen_y(screen.y - 24.0), mode7.min_alt, mode7.blend),
+			lerpf(mode7.alt_for_screen_y(24.0), mode7.max_alt(), mode7.blend))
 		velocity.y = 0.0
 	else:
 		fly_velocity = Vector2.ZERO
 		velocity *= hold_speed
 	move_and_slide()
 	position.x = clampf(position.x,
-		lerpf(24.0, game.CENTER_X - game.track_half_width, game.mode7_blend),
-		lerpf(screen.x - 24.0, game.CENTER_X + game.track_half_width, game.mode7_blend))
+		lerpf(24.0, mode7.CENTER_X - mode7.track_half_width, mode7.blend),
+		lerpf(screen.x - 24.0, mode7.CENTER_X + mode7.track_half_width, mode7.blend))
 	if not flying:
 		position.y = clampf(position.y, 24, screen.y - 24)
 
@@ -224,7 +224,7 @@ func fly_away() -> void:
 	invuln = 0.0
 	sprite.visible = true
 	sprite.rotation = 0.0
-	if get_parent().current_mode == false:
+	if mode7.current_mode == false:
 		sprite.frame = 1
 
 

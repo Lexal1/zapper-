@@ -9,7 +9,7 @@ uniform vec2 DEPTH;
 uniform bool REPEAT_X;
 uniform bool REPEAT_Y;
 uniform bool FLIP;
-// Straight track between two striped rails. game.gd sets these so the rails line up
+// Straight track between two striped rails. mode7.gd sets these so the rails line up
 // with the ship's limits and scroll with the floor.
 uniform float TRACK_EDGE = 0.4; // plane distance from the middle to each rail
 uniform float TRACK_ALPHA = 0.0; // 0 = no track (top-down)

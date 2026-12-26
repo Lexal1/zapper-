@@ -56,7 +56,7 @@ const ORANGE_LIFETIME := 0.6 ## Seconds. Keeps the blast local, so it's only ris
 @export var pierce := false ## Keeps going after a hit.
 
 var velocity := Vector2.ZERO
-var alt := 0.0 ## Mode 7 altitude (see game.gd). Only things at about the same height can hit.
+var alt := 0.0 ## Mode 7 altitude (see mode7.gd). Only things at about the same height can hit.
 var alt_velocity := 0.0
 var target: Node2D = null ## Mode 7 aim assist: enemy this shot curves toward.
 var target_offset := 0.0 ## Aims this far to the side of the target, so volleys keep their shape.
@@ -70,7 +70,7 @@ var lifetime := INF ## Seconds until it fizzles out.
 var spin := 0.0 ## Unsnapped spin angle; the sprite shows it rounded to 90°.
 
 @onready var sprite: Sprite2D = $Sprite2D
-@onready var game := get_tree().get_first_node_in_group("game")
+@onready var mode7: Mode7 = get_tree().get_first_node_in_group("mode7")
 
 
 ## True when a and b are close enough in mode 7 altitude to touch
@@ -104,7 +104,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var mode7: bool = game != null and game.mode7_target
+	var in_mode7: bool = mode7 != null and mode7.target_mode
 	if homing > 0.0:
 		home_in(delta)
 	if type == Type.GREEN:
@@ -115,19 +115,19 @@ func _physics_process(delta: float) -> void:
 		alt = move_toward(alt, target.alt, steer_speed * delta)
 	alt += alt_velocity * delta
 	if bounces > 0:
-		ricochet(mode7)
+		ricochet(in_mode7)
 	t += delta
 	spin += spin_speed * delta
 	sprite.rotation = floorf(spin / (PI / 2)) * (PI / 2) # snap to 90° steps
 	update_frame()
-	if t >= lifetime or not get_viewport_rect().grow(20).has_point(position) or (mode7 and game.is_past_camera(position.y)):
+	if t >= lifetime or not get_viewport_rect().grow(20).has_point(position) or (in_mode7 and mode7.is_past_camera(position.y)):
 		queue_free()
 		return
 	if is_in_group("player_bullets"):
 		touch_enemy_bullets()
 		if is_queued_for_deletion():
 			return
-	if mode7:
+	if in_mode7:
 		# Heights can line up after the first touch, so keep checking.
 		for area in get_overlapping_areas():
 			try_hit(area)
@@ -215,7 +215,7 @@ func eat(other: Bullet) -> void:
 
 ## Orange: bursts into a ring of short-lived bullets that hurt everyone.
 func explode() -> void:
-	var mode7: bool = game != null and game.mode7_target
+	var in_mode7: bool = mode7 != null and mode7.target_mode
 	for i in ORANGE_SHARDS:
 		var shard: Bullet = load(scene_file_path).instantiate()
 		var direction := Vector2.from_angle((i + 0.5) * TAU / ORANGE_SHARDS)
@@ -227,7 +227,7 @@ func explode() -> void:
 		shard.position = position
 		shard.alt = alt
 		shard.velocity = direction * ORANGE_SPEED
-		if mode7: # ring faces the camera, with shards flying both up and down the track
+		if in_mode7: # ring faces the camera, with shards flying both up and down the track
 			shard.velocity.y = ORANGE_SPEED * (1.0 if i % 2 == 0 else -1.0)
 			shard.alt_velocity = -direction.y * ORANGE_SPEED
 		shard.add_to_group("enemy_bullets") # cleared along with them when the player is hit
@@ -236,12 +236,12 @@ func explode() -> void:
 
 
 ## Purple: bounces off the screen edges (in mode 7, the rails and both ends of the track).
-func ricochet(mode7: bool) -> void:
+func ricochet(in_mode7: bool) -> void:
 	var low := Vector2.ZERO
 	var high := get_viewport_rect().size
-	if mode7:
-		low.x = game.CENTER_X - game.track_half_width
-		high = Vector2(game.CENTER_X + game.track_half_width, game.near_y)
+	if in_mode7:
+		low.x = mode7.CENTER_X - mode7.track_half_width
+		high = Vector2(mode7.CENTER_X + mode7.track_half_width, mode7.near_y)
 	var bounced := false
 	for axis in 2:
 		if (position[axis] < low[axis] and velocity[axis] < 0.0) \
