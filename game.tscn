@@ -159,6 +159,18 @@ _data = {
 &"tomode": SubResource("Animation_j5wjh")
 }
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_slot1"]
+atlas = ExtResource("9_sheet")
+region = Rect2(120, 28, 24, 15)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slot2"]
+atlas = ExtResource("9_sheet")
+region = Rect2(120, 28, 24, 15)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slot3"]
+atlas = ExtResource("9_sheet")
+region = Rect2(120, 28, 24, 15)
+
 [node name="Game" type="Node2D" unique_id=1220258468 groups=["game"]]
 texture_filter = 1
 script = ExtResource("1_7jktm")
@@ -259,31 +271,37 @@ theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 20
 text = "LIVES 3"
 
-[node name="Powerups" type="Node2D" parent="HUD" unique_id=1720447767]
-position = Vector2(36, 76)
+[node name="Powerups" type="VBoxContainer" parent="HUD" unique_id=1720447767]
+offset_left = 10.0
+offset_top = 62.0
+offset_right = 58.0
+offset_bottom = 164.0
+mouse_filter = 2
+theme_override_constants/separation = 6
 
-[node name="Slot1" type="Sprite2D" parent="HUD/Powerups" unique_id=136675585]
-scale = Vector2(2, 2)
-texture = ExtResource("9_sheet")
-hframes = 10
-vframes = 10
-frame = 15
+[node name="Slot1" type="TextureRect" parent="HUD/Powerups" unique_id=136675585]
+custom_minimum_size = Vector2(48, 30)
+layout_mode = 2
+mouse_filter = 2
+texture = SubResource("AtlasTexture_slot1")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Slot2" type="Sprite2D" parent="HUD/Powerups" unique_id=125492489]
-position = Vector2(52, 0)
-scale = Vector2(2, 2)
-texture = ExtResource("9_sheet")
-hframes = 10
-vframes = 10
-frame = 15
+[node name="Slot2" type="TextureRect" parent="HUD/Powerups" unique_id=125492489]
+custom_minimum_size = Vector2(48, 30)
+layout_mode = 2
+mouse_filter = 2
+texture = SubResource("AtlasTexture_slot2")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Slot3" type="Sprite2D" parent="HUD/Powerups" unique_id=1632207349]
-position = Vector2(104, 0)
-scale = Vector2(2, 2)
-texture = ExtResource("9_sheet")
-hframes = 10
-vframes = 10
-frame = 15
+[node name="Slot3" type="TextureRect" parent="HUD/Powerups" unique_id=1632207349]
+custom_minimum_size = Vector2(48, 30)
+layout_mode = 2
+mouse_filter = 2
+texture = SubResource("AtlasTexture_slot3")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Banner" type="Label" parent="HUD" unique_id=1898332332]
 visible = false

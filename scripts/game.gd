@@ -243,6 +243,8 @@ func update_hud() -> void:
 
 const POWERUP_SET := 3 ## Canisters in a set.
 const EMPTY_SLOT := Color(0, 0, 0, 0.35)
+const SHEET_COLUMNS := 10
+const SHEET_CELL := 24 ## Pixels per sprite sheet frame.
 
 @export var mixed_set_score := 10000 ## Bonus for one of each powerup.
 
@@ -281,7 +283,10 @@ func match_powerups(collected: Array[Bullet.Type]) -> void:
 func update_powerup_slots() -> void:
 	for i in powerup_slots.size():
 		var filled := i < powerups.size()
-		powerup_slots[i].frame = Powerup.FRAMES[powerups[i]] if filled else Powerup.FRAMES[Bullet.Type.YELLOW]
+		var frame: int = Powerup.FRAMES[powerups[i] if filled else Bullet.Type.YELLOW]
+		# The canisters share a sheet row, so only the region's x changes.
+		var icon: AtlasTexture = powerup_slots[i].texture
+		icon.region.position.x = frame % SHEET_COLUMNS * SHEET_CELL
 		powerup_slots[i].modulate = Color.WHITE if filled else EMPTY_SLOT
 
 
