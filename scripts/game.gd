@@ -176,6 +176,7 @@ func place_visuals(node: Node2D) -> void:
 # --- bullet hell -------------------------------------------------------------
 
 @export var lives := 3
+@export var extra_life_score := 65536 ## An extra life every time the score passes a multiple of this.
 
 @onready var player: CharacterBody2D = $Player
 @onready var score_label: Label = $HUD/Score
@@ -196,9 +197,11 @@ const STAGE_CLEAR := preload("uid://dyd7y2c4ro4cr")
 @onready var excellent_sfx: AudioStreamPlayer = $ExcellentSfx
 @onready var enemy_shoot_sfx: AudioStreamPlayer = $EnemyShootSfx
 @onready var tally_sfx: AudioStreamPlayer = $TallySfx
+@onready var extra_life_sfx: AudioStreamPlayer = $ExtraLifeSfx
 
 var score := 0
 var shown_score := 0 ## What the HUD displays; lags behind score while the tally counts up.
+var extra_lives := 0 ## Extra lives earned from score so far.
 var powerups: Array[Bullet.Type] = [] ## Collected so far; used up at three.
 var game_over := false
 var stage_cleared := false
@@ -232,6 +235,21 @@ func add_score(points: int) -> void:
 	score += points
 	shown_score += points
 	update_hud()
+	award_extra_lives(shown_score)
+
+
+## Hands out any extra lives earned by reaching this score.
+func award_extra_lives(reached: int) -> void:
+	var earned := reached / extra_life_score - extra_lives
+	if earned <= 0 or game_over:
+		return
+	extra_lives += earned
+	lives += earned
+	update_hud()
+	extra_life_sfx.play()
+	pop(lives_label, 1.6)
+	if not stage_cleared: # don't cover up the stage clear banner
+		show_banner("EXTRA LIFE!", 1.2)
 
 
 func update_hud() -> void:
@@ -351,14 +369,17 @@ const TALLY_COLORS: Array[Color] = [Color.WHITE, Color("ffe040"), Color("ff9030"
 
 
 ## Multiplies the score by the lives left: the multiplier ticks up one life at a
-## time, then the score races up to the new total.
+## time, then the score races up to the new total. Skipped with a single life left.
 func tally_lives() -> void:
-	await get_tree().create_timer(2.0).timeout
+	if lives <= 1:
+		return
+	await get_tree().create_timer(2.5).timeout
 	var base := score
+	var multiplier := lives # extra lives earned during the tally don't count
 	tally.text = "%d" % base
 	tally.show()
 	await get_tree().create_timer(0.5).timeout
-	for i in lives:
+	for i in multiplier:
 		tally.text = "%d x %d" % [base, i + 1]
 		play_tally_blip(1.0 + i * 0.2)
 		pop(tally, 1.4)
@@ -366,7 +387,7 @@ func tally_lives() -> void:
 		await get_tree().create_timer(0.4).timeout
 	await get_tree().create_timer(0.4).timeout
 
-	var total := base * lives
+	var total := base * multiplier
 	score += total - base
 	if total > base:
 		var count := create_tween()
@@ -375,6 +396,7 @@ func tally_lives() -> void:
 	# Land on the real score, including anything scored during the count.
 	shown_score = score
 	update_hud()
+	award_extra_lives(score)
 	tally.text = "TOTAL %d" % score
 	tally.modulate = TALLY_COLORS[1]
 	score_label.modulate = Color.WHITE
@@ -387,6 +409,7 @@ func tally_lives() -> void:
 func show_tally_count(progress: float, from: int, to: int) -> void:
 	shown_score = from + roundi((to - from) * ease(progress, -1.6)) # ease in and out
 	update_hud()
+	award_extra_lives(shown_score)
 	tally.text = "%d" % shown_score
 	var tick := int(progress * tally_count_time / TALLY_TICK)
 	if tick != tally.get_meta("tick", -1):

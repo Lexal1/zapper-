@@ -14,6 +14,7 @@
 [ext_resource type="AudioStream" uid="uid://377ik0q6v36a" path="res://assets/audio/type change fail.wav" id="12_fail"]
 [ext_resource type="AudioStream" uid="uid://ct7wen0x3qinc" path="res://assets/audio/EXCELLENT!.wav" id="13_excellent"]
 [ext_resource type="AudioStream" uid="uid://bodlt4ny63spo" path="res://assets/audio/enemy shoot.wav" id="14_enemy_shoot"]
+[ext_resource type="AudioStream" uid="uid://dk52ceasjc67o" path="res://assets/audio/type change.wav" id="15_extra_life"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_g4v7s"]
 shader = ExtResource("1_fc0e3")
@@ -32,6 +33,18 @@ shader_parameter/RAIL_A = Color(1, 1, 1, 1)
 shader_parameter/RAIL_B = Color(0.82, 0.06, 0.3, 1)
 shader_parameter/OFF_TRACK = Color(0, 0.1, 0.3, 0.55)
 shader_parameter/FOG = 0.6
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slot1"]
+atlas = ExtResource("9_sheet")
+region = Rect2(120, 28, 24, 15)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slot2"]
+atlas = ExtResource("9_sheet")
+region = Rect2(120, 28, 24, 15)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_slot3"]
+atlas = ExtResource("9_sheet")
+region = Rect2(120, 28, 24, 15)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_snes"]
 shader = ExtResource("8_snes")
@@ -159,18 +172,6 @@ _data = {
 &"tomode": SubResource("Animation_j5wjh")
 }
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_slot1"]
-atlas = ExtResource("9_sheet")
-region = Rect2(120, 28, 24, 15)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_slot2"]
-atlas = ExtResource("9_sheet")
-region = Rect2(120, 28, 24, 15)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_slot3"]
-atlas = ExtResource("9_sheet")
-region = Rect2(120, 28, 24, 15)
-
 [node name="Game" type="Node2D" unique_id=1220258468 groups=["game"]]
 texture_filter = 1
 script = ExtResource("1_7jktm")
@@ -179,27 +180,30 @@ script = ExtResource("1_7jktm")
 stream = ExtResource("2_ryrav")
 autoplay = true
 
-[node name="ExplodeSfx" type="AudioStreamPlayer" parent="."]
+[node name="ExplodeSfx" type="AudioStreamPlayer" parent="." unique_id=1434820612]
 stream = ExtResource("10_explode")
 
-[node name="KillSfx" type="AudioStreamPlayer" parent="."]
+[node name="KillSfx" type="AudioStreamPlayer" parent="." unique_id=394873695]
 stream = ExtResource("11_kill")
 volume_db = -6.0
 max_polyphony = 3
 
-[node name="TypeChangeFailSfx" type="AudioStreamPlayer" parent="."]
+[node name="TypeChangeFailSfx" type="AudioStreamPlayer" parent="." unique_id=1086278632]
 stream = ExtResource("12_fail")
 
-[node name="ExcellentSfx" type="AudioStreamPlayer" parent="."]
+[node name="ExcellentSfx" type="AudioStreamPlayer" parent="." unique_id=1330281286]
 stream = ExtResource("13_excellent")
 volume_db = 3.0
 
-[node name="TallySfx" type="AudioStreamPlayer" parent="."]
+[node name="ExtraLifeSfx" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("15_extra_life")
+
+[node name="TallySfx" type="AudioStreamPlayer" parent="." unique_id=232058096]
 stream = ExtResource("11_kill")
 volume_db = -10.0
 max_polyphony = 4
 
-[node name="EnemyShootSfx" type="AudioStreamPlayer" parent="."]
+[node name="EnemyShootSfx" type="AudioStreamPlayer" parent="." unique_id=1214145220]
 stream = ExtResource("14_enemy_shoot")
 volume_db = -8.0
 max_polyphony = 2
@@ -326,7 +330,7 @@ text = "WAVE 1"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Tally" type="Label" parent="HUD"]
+[node name="Tally" type="Label" parent="HUD" unique_id=10467277]
 visible = false
 anchors_preset = 8
 anchor_left = 0.5
