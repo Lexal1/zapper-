@@ -1,0 +1,620 @@
+[gd_scene format=3 uid="uid://bl76e5rurxgue"]
+
+[ext_resource type="Script" uid="uid://jfevciggrefr" path="res://scripts/wave_builder.gd" id="1_builder"]
+[ext_resource type="Script" uid="uid://cccimgxtkivr2" path="res://scripts/wave_canvas.gd" id="2_canvas"]
+
+[sub_resource type="StyleBoxFlat" id="disabled"]
+content_margin_left = 5.0
+content_margin_top = 2.0
+content_margin_right = 5.0
+content_margin_bottom = 2.0
+bg_color = Color(0.11, 0.13, 0.3, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.22, 0.25, 0.45, 1)
+
+[sub_resource type="StyleBoxFlat" id="hover"]
+content_margin_left = 5.0
+content_margin_top = 2.0
+content_margin_right = 5.0
+content_margin_bottom = 2.0
+bg_color = Color(0.25, 0.3, 0.62, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.7, 0.76, 1, 1)
+
+[sub_resource type="StyleBoxFlat" id="normal"]
+content_margin_left = 5.0
+content_margin_top = 2.0
+content_margin_right = 5.0
+content_margin_bottom = 2.0
+bg_color = Color(0.17, 0.2, 0.47, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.4, 0.46, 0.78, 1)
+
+[sub_resource type="StyleBoxFlat" id="pressed"]
+content_margin_left = 5.0
+content_margin_top = 2.0
+content_margin_right = 5.0
+content_margin_bottom = 2.0
+bg_color = Color(0.75, 0.45, 0.1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.88, 0.25, 1)
+
+[sub_resource type="StyleBoxEmpty" id="empty"]
+
+[sub_resource type="StyleBoxFlat" id="field"]
+content_margin_left = 5.0
+content_margin_top = 2.0
+content_margin_right = 5.0
+content_margin_bottom = 2.0
+bg_color = Color(0.04, 0.05, 0.16, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.4, 0.46, 0.78, 1)
+
+[sub_resource type="StyleBoxFlat" id="panel"]
+content_margin_left = 7.0
+content_margin_top = 4.0
+content_margin_right = 7.0
+content_margin_bottom = 4.0
+bg_color = Color(0.09, 0.11, 0.3, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.55, 0.62, 0.9, 1)
+
+[sub_resource type="Theme" id="theme"]
+default_font_size = 11
+Button/styles/disabled = SubResource("disabled")
+Button/styles/hover = SubResource("hover")
+Button/styles/normal = SubResource("normal")
+Button/styles/pressed = SubResource("pressed")
+CheckBox/styles/disabled = SubResource("empty")
+CheckBox/styles/hover = SubResource("empty")
+CheckBox/styles/hover_pressed = SubResource("empty")
+CheckBox/styles/normal = SubResource("empty")
+CheckBox/styles/pressed = SubResource("empty")
+GridContainer/constants/h_separation = 4
+GridContainer/constants/v_separation = 2
+HBoxContainer/constants/separation = 4
+ItemList/styles/panel = SubResource("field")
+LineEdit/constants/minimum_character_width = 3
+LineEdit/styles/normal = SubResource("field")
+LineEdit/styles/read_only = SubResource("disabled")
+MenuButton/styles/disabled = SubResource("disabled")
+MenuButton/styles/hover = SubResource("hover")
+MenuButton/styles/normal = SubResource("normal")
+MenuButton/styles/pressed = SubResource("pressed")
+OptionButton/styles/disabled = SubResource("disabled")
+OptionButton/styles/hover = SubResource("hover")
+OptionButton/styles/normal = SubResource("normal")
+OptionButton/styles/pressed = SubResource("pressed")
+PanelContainer/styles/panel = SubResource("panel")
+VBoxContainer/constants/separation = 4
+
+[node name="WaveBuilder" type="Control" unique_id=1110285147]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("theme")
+script = ExtResource("1_builder")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1892830287]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.05, 0.16, 1)
+
+[node name="Layout" type="VBoxContainer" parent="." unique_id=1346440862]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TopBar" type="HBoxContainer" parent="Layout" unique_id=2105151091]
+layout_mode = 2
+
+[node name="New" type="Button" parent="Layout/TopBar" unique_id=544120473]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Start an empty stage"
+text = "New"
+
+[node name="Open" type="MenuButton" parent="Layout/TopBar" unique_id=657298010]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Load a stage from levels/ (Ctrl+O)"
+text = "Load"
+flat = false
+
+[node name="StageName" type="LineEdit" parent="Layout/TopBar" unique_id=1349124610]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "File name in levels/. Change it to save a copy."
+placeholder_text = "stage name"
+
+[node name="Save" type="Button" parent="Layout/TopBar" unique_id=1328005067]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(42, 0)
+layout_mode = 2
+tooltip_text = "Save to levels/ (Ctrl+S)"
+text = "Save"
+
+[node name="Undo" type="Button" parent="Layout/TopBar" unique_id=1256393731]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Ctrl+Z"
+text = "Undo"
+
+[node name="Redo" type="Button" parent="Layout/TopBar" unique_id=2118403185]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Ctrl+Y"
+text = "Redo"
+
+[node name="TestWave" type="Button" parent="Layout/TopBar" unique_id=1901025580]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Play only this wave (F5). Esc comes back."
+text = "Test Wave"
+
+[node name="TestStage" type="Button" parent="Layout/TopBar" unique_id=932549605]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Play the whole stage (F6). Esc comes back."
+text = "Test Stage"
+
+[node name="Columns" type="HBoxContainer" parent="Layout" unique_id=428240717]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Left" type="PanelContainer" parent="Layout/Columns" unique_id=1335451606]
+custom_minimum_size = Vector2(142, 0)
+layout_mode = 2
+
+[node name="Rows" type="VBoxContainer" parent="Layout/Columns/Left" unique_id=1202096918]
+layout_mode = 2
+
+[node name="WavesTitle" type="Label" parent="Layout/Columns/Left/Rows" unique_id=420859817]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.25, 1)
+text = "WAVES"
+
+[node name="WaveList" type="ItemList" parent="Layout/Columns/Left/Rows" unique_id=1799568279]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+fixed_icon_size = Vector2i(16, 16)
+
+[node name="WaveButtons" type="HBoxContainer" parent="Layout/Columns/Left/Rows" unique_id=1216733632]
+layout_mode = 2
+
+[node name="AddWave" type="Button" parent="Layout/Columns/Left/Rows/WaveButtons" unique_id=709784050]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "New wave after this one"
+text = "+"
+
+[node name="CopyWave" type="Button" parent="Layout/Columns/Left/Rows/WaveButtons" unique_id=1980842967]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Duplicate this wave"
+text = "Copy"
+
+[node name="RemoveWave" type="Button" parent="Layout/Columns/Left/Rows/WaveButtons" unique_id=930969572]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Delete this wave"
+text = "Del"
+
+[node name="MoveButtons" type="HBoxContainer" parent="Layout/Columns/Left/Rows" unique_id=1793644482]
+layout_mode = 2
+
+[node name="WaveUp" type="Button" parent="Layout/Columns/Left/Rows/MoveButtons" unique_id=284009585]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Play this wave earlier"
+text = "Up"
+
+[node name="WaveDown" type="Button" parent="Layout/Columns/Left/Rows/MoveButtons" unique_id=1336022609]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Play this wave later"
+text = "Down"
+
+[node name="Line" type="HSeparator" parent="Layout/Columns/Left/Rows" unique_id=1956499675]
+layout_mode = 2
+
+[node name="StageTitle" type="Label" parent="Layout/Columns/Left/Rows" unique_id=1524970591]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.25, 1)
+text = "STAGE"
+
+[node name="StageGrid" type="GridContainer" parent="Layout/Columns/Left/Rows" unique_id=742368062]
+layout_mode = 2
+columns = 2
+
+[node name="FloorLabel" type="Label" parent="Layout/Columns/Left/Rows/StageGrid" unique_id=1213024138]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Scrolling floor tile"
+mouse_filter = 0
+text = "Floor"
+
+[node name="Floor" type="OptionButton" parent="Layout/Columns/Left/Rows/StageGrid" unique_id=126573807]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+tooltip_text = "Scrolling floor tile"
+clip_text = true
+fit_to_longest_item = false
+
+[node name="MusicLabel" type="Label" parent="Layout/Columns/Left/Rows/StageGrid" unique_id=948248003]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Stage music"
+mouse_filter = 0
+text = "Music"
+
+[node name="Music" type="OptionButton" parent="Layout/Columns/Left/Rows/StageGrid" unique_id=85531590]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+tooltip_text = "Stage music"
+clip_text = true
+fit_to_longest_item = false
+
+[node name="IntroLabel" type="Label" parent="Layout/Columns/Left/Rows/StageGrid" unique_id=1217176092]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "The ship flies in before the music and waves start"
+mouse_filter = 0
+text = "Fly-in intro"
+
+[node name="Intro" type="CheckBox" parent="Layout/Columns/Left/Rows/StageGrid" unique_id=165159324]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "The ship flies in before the music and waves start"
+
+[node name="LoopLabel" type="Label" parent="Layout/Columns/Left/Rows/StageGrid" unique_id=594118987]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Start over from wave 1 when finished"
+mouse_filter = 0
+text = "Loop forever"
+
+[node name="Loop" type="CheckBox" parent="Layout/Columns/Left/Rows/StageGrid" unique_id=130726400]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Start over from wave 1 when finished"
+
+[node name="Middle" type="VBoxContainer" parent="Layout/Columns" unique_id=313153428]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Palette" type="HFlowContainer" parent="Layout/Columns/Middle" unique_id=110126648]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+
+[node name="Canvas" type="Control" parent="Layout/Columns/Middle" unique_id=1633281860]
+unique_name_in_owner = true
+texture_filter = 1
+texture_repeat = 2
+clip_contents = true
+layout_mode = 2
+size_flags_vertical = 3
+focus_mode = 1
+script = ExtResource("2_canvas")
+
+[node name="Hint" type="Label" parent="Layout/Columns/Middle" unique_id=1626061383]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.76, 1, 1)
+theme_override_font_sizes/font_size = 10
+text = "Click: place   Right-click: delete   +/-: count
+Drag 1st enemy: move   Drag others: spread out
+Wheel: scroll time   Ctrl+wheel: zoom   Shift: no snap"
+
+[node name="Right" type="PanelContainer" parent="Layout/Columns" unique_id=33745451]
+custom_minimum_size = Vector2(166, 0)
+layout_mode = 2
+
+[node name="Rows" type="VBoxContainer" parent="Layout/Columns/Right" unique_id=1791325824]
+layout_mode = 2
+
+[node name="WaveTitle" type="Label" parent="Layout/Columns/Right/Rows" unique_id=1730782732]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.25, 1)
+text = "WAVE 1"
+
+[node name="WaveGrid" type="GridContainer" parent="Layout/Columns/Right/Rows" unique_id=14165766]
+layout_mode = 2
+columns = 2
+
+[node name="Mode7Label" type="Label" parent="Layout/Columns/Right/Rows/WaveGrid" unique_id=515769533]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Play this wave in mode 7"
+mouse_filter = 0
+text = "Mode 7"
+
+[node name="Mode7" type="CheckBox" parent="Layout/Columns/Right/Rows/WaveGrid" unique_id=445795895]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Play this wave in mode 7"
+
+[node name="WaitForClearLabel" type="Label" parent="Layout/Columns/Right/Rows/WaveGrid" unique_id=88413702]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Next wave waits until every enemy is gone"
+mouse_filter = 0
+text = "Wait for clear"
+
+[node name="WaitForClear" type="CheckBox" parent="Layout/Columns/Right/Rows/WaveGrid" unique_id=1868258142]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Next wave waits until every enemy is gone"
+
+[node name="PauseAfterLabel" type="Label" parent="Layout/Columns/Right/Rows/WaveGrid" unique_id=1852585477]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Seconds of rest before the next wave"
+mouse_filter = 0
+text = "Rest after"
+
+[node name="PauseAfter" type="SpinBox" parent="Layout/Columns/Right/Rows/WaveGrid" unique_id=1783858603]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Seconds of rest before the next wave"
+max_value = 60.0
+step = 0.1
+allow_greater = true
+
+[node name="RevengeLabel" type="Label" parent="Layout/Columns/Right/Rows/WaveGrid" unique_id=1119634735]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Chance (0-1) for enemies to fire back when shot down"
+mouse_filter = 0
+text = "Revenge"
+
+[node name="Revenge" type="SpinBox" parent="Layout/Columns/Right/Rows/WaveGrid" unique_id=508075839]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Chance (0-1) for enemies to fire back when shot down"
+max_value = 1.0
+step = 0.05
+
+[node name="Line" type="HSeparator" parent="Layout/Columns/Right/Rows" unique_id=1924127158]
+layout_mode = 2
+
+[node name="GroupTitle" type="Label" parent="Layout/Columns/Right/Rows" unique_id=1416611549]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.25, 1)
+text = "GROUP"
+
+[node name="GroupGrid" type="GridContainer" parent="Layout/Columns/Right/Rows" unique_id=219894383]
+layout_mode = 2
+columns = 2
+
+[node name="EnemyLabel" type="Label" parent="Layout/Columns/Right/Rows/GroupGrid" unique_id=210752977]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Which enemy"
+mouse_filter = 0
+text = "Enemy"
+
+[node name="Enemy" type="OptionButton" parent="Layout/Columns/Right/Rows/GroupGrid" unique_id=22879183]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 0)
+layout_mode = 2
+tooltip_text = "Which enemy"
+clip_text = true
+fit_to_longest_item = false
+
+[node name="CountLabel" type="Label" parent="Layout/Columns/Right/Rows/GroupGrid" unique_id=80229578]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "How many (+ and - keys)"
+mouse_filter = 0
+text = "Count"
+
+[node name="Count" type="SpinBox" parent="Layout/Columns/Right/Rows/GroupGrid" unique_id=943960366]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "How many (+ and - keys)"
+min_value = 1.0
+max_value = 99.0
+value = 1.0
+allow_greater = true
+
+[node name="PathLabel" type="Label" parent="Layout/Columns/Right/Rows/GroupGrid" unique_id=392705562]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Spawn along a curve you can bend, instead of a straight line"
+mouse_filter = 0
+text = "Follow path"
+
+[node name="Path" type="CheckBox" parent="Layout/Columns/Right/Rows/GroupGrid" unique_id=177552171]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Spawn along a curve you can bend, instead of a straight line"
+
+[node name="DelayLabel" type="Label" parent="Layout/Columns/Right/Rows/GroupGrid" unique_id=312028575]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Seconds into the wave"
+mouse_filter = 0
+text = "Start time"
+
+[node name="Delay" type="SpinBox" parent="Layout/Columns/Right/Rows/GroupGrid" unique_id=274509344]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Seconds into the wave"
+max_value = 600.0
+step = 0.05
+allow_greater = true
+
+[node name="IntervalLabel" type="Label" parent="Layout/Columns/Right/Rows/GroupGrid" unique_id=2047564019]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Seconds between each enemy"
+mouse_filter = 0
+text = "Time gap"
+
+[node name="Interval" type="SpinBox" parent="Layout/Columns/Right/Rows/GroupGrid" unique_id=1189081522]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Seconds between each enemy"
+max_value = 60.0
+step = 0.05
+allow_greater = true
+
+[node name="XLabel" type="Label" parent="Layout/Columns/Right/Rows/GroupGrid" unique_id=1600570706]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Across the screen: 0 = left, 1 = right"
+mouse_filter = 0
+text = "Position"
+
+[node name="X" type="SpinBox" parent="Layout/Columns/Right/Rows/GroupGrid" unique_id=1246430794]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Across the screen: 0 = left, 1 = right"
+max_value = 1.0
+step = 0.01
+
+[node name="XStepLabel" type="Label" parent="Layout/Columns/Right/Rows/GroupGrid" unique_id=1091359121]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Added to position for each next enemy"
+mouse_filter = 0
+text = "Spacing"
+
+[node name="XStep" type="SpinBox" parent="Layout/Columns/Right/Rows/GroupGrid" unique_id=1803696784]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Added to position for each next enemy"
+min_value = -1.0
+max_value = 1.0
+step = 0.01
+
+[node name="HeightLabel" type="Label" parent="Layout/Columns/Right/Rows/GroupGrid" unique_id=2023715208]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Mode 7 only: 0 = floor, 1 = top of the screen"
+mouse_filter = 0
+text = "Height"
+
+[node name="Height" type="SpinBox" parent="Layout/Columns/Right/Rows/GroupGrid" unique_id=574628139]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Mode 7 only: 0 = floor, 1 = top of the screen"
+max_value = 1.0
+step = 0.05
+
+[node name="HeightStepLabel" type="Label" parent="Layout/Columns/Right/Rows/GroupGrid" unique_id=767503331]
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Mode 7 only: added to height for each next enemy"
+mouse_filter = 0
+text = "Height step"
+
+[node name="HeightStep" type="SpinBox" parent="Layout/Columns/Right/Rows/GroupGrid" unique_id=2110901930]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Mode 7 only: added to height for each next enemy"
+min_value = -1.0
+max_value = 1.0
+step = 0.05
+
+[node name="GroupButtons" type="HBoxContainer" parent="Layout/Columns/Right/Rows" unique_id=1396997694]
+layout_mode = 2
+
+[node name="CopyGroup" type="Button" parent="Layout/Columns/Right/Rows/GroupButtons" unique_id=360794990]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Duplicate, 1 second later (Ctrl+D)"
+text = "Copy"
+
+[node name="MirrorGroup" type="Button" parent="Layout/Columns/Right/Rows/GroupButtons" unique_id=760551387]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Flip left and right"
+text = "Mirror"
+
+[node name="RemoveGroup" type="Button" parent="Layout/Columns/Right/Rows/GroupButtons" unique_id=857627990]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Delete (Del key or right-click)"
+text = "Del"
+
+[node name="Status" type="Label" parent="Layout" unique_id=1715759539]
+unique_name_in_owner = true
+layout_mode = 2
+clip_text = true
+
+[node name="Confirm" type="ConfirmationDialog" parent="." unique_id=664990821]
+unique_name_in_owner = true
+title = "Hold on"
+ok_button_text = "Yes"
+cancel_button_text = "No"
+
+[node name="TestLayer" type="CanvasLayer" parent="." unique_id=1045186607]
+unique_name_in_owner = true
+layer = 20
+visible = false
+
+[node name="Hint" type="Label" parent="TestLayer" unique_id=480930958]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -160.0
+offset_top = 4.0
+offset_right = -6.0
+offset_bottom = 20.0
+grow_horizontal = 0
+theme_override_colors/font_outline_color = Color(0.0627, 0.0627, 0.1882, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 12
+text = "ESC: back to builder"
+horizontal_alignment = 2

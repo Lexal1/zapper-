@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://bkbao5uggwdul"]
+
+[ext_resource type="PackedScene" uid="uid://cow8afirmlkae" path="res://scenes/enemies/enemy.tscn" id="1_base"]
+
+[node name="EnemyDrone" unique_id=1521188154 instance=ExtResource("1_base")]
+outline = 0
+rams_player = true
+speed = 50.0
+bullet_speed = 140.0
+bullet_count = 2
+spread = 0.25
+
+[node name="Sprite2D" parent="." index="0" unique_id=537712695]
+frame = 20

@@ -1,0 +1,107 @@
+[gd_resource type="Resource" script_class="Level" format=3 uid="uid://y187p1y4j87e"]
+
+[ext_resource type="Texture2D" uid="uid://de5tfaos2u12w" path="res://assets/city.png" id="1_32tqp"]
+[ext_resource type="AudioStream" uid="uid://7tmjcsq3jdly" path="res://assets/audio/MassiveX.mp3" id="2_8p444"]
+[ext_resource type="Script" uid="uid://hwnayaeos4fp" path="res://scripts/level.gd" id="3_5s8wa"]
+[ext_resource type="Script" uid="uid://yss8l4pimt61" path="res://scripts/wave.gd" id="4_8p444"]
+[ext_resource type="Script" uid="uid://cvxv50fb3rlhc" path="res://scripts/spawn_event.gd" id="5_rfwmd"]
+[ext_resource type="PackedScene" uid="uid://bkbao5uggwdul" path="res://scenes/enemies/enemy_drone.tscn" id="6_lswn7"]
+[ext_resource type="PackedScene" uid="uid://be3alxxkm3nbr" path="res://scenes/enemies/enemy_red.tscn" id="7_osjg6"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_popcorn.tscn" id="8_5s8wa"]
+[ext_resource type="PackedScene" uid="uid://v8oux5c3qyi7" path="res://scenes/enemies/enemy_purple.tscn" id="8_8p444"]
+[ext_resource type="PackedScene" uid="uid://cfnxkh7yehkwg" path="res://scenes/enemies/enemy_diver.tscn" id="9_8p444"]
+
+[sub_resource type="Resource" id="w1_e1"]
+script = ExtResource("5_rfwmd")
+enemy = ExtResource("6_lswn7")
+delay = 2.0
+count = 3
+interval = 0.875
+x_step = 0.05
+path = PackedVector2Array()
+route = PackedVector2Array()
+
+[sub_resource type="Resource" id="w1_e2"]
+script = ExtResource("5_rfwmd")
+enemy = ExtResource("6_lswn7")
+delay = 4.5
+count = 2
+interval = 0.75
+x = 0.55
+x_step = -0.05
+path = PackedVector2Array()
+route = PackedVector2Array()
+
+[sub_resource type="Resource" id="w1_e3"]
+script = ExtResource("5_rfwmd")
+enemy = ExtResource("7_osjg6")
+delay = 7.0
+path = PackedVector2Array()
+route = PackedVector2Array()
+
+[sub_resource type="Resource" id="w1_e4"]
+script = ExtResource("5_rfwmd")
+enemy = ExtResource("8_8p444")
+delay = 8.0
+count = 2
+interval = 0.0
+x = 0.2
+x_step = 0.6
+path = PackedVector2Array()
+route = PackedVector2Array()
+
+[sub_resource type="Resource" id="w1"]
+script = ExtResource("4_8p444")
+events = Array[ExtResource("5_rfwmd")]([SubResource("w1_e1"), SubResource("w1_e2"), SubResource("w1_e3"), SubResource("w1_e4")])
+
+[sub_resource type="Resource" id="w2_e1"]
+script = ExtResource("5_rfwmd")
+enemy = ExtResource("7_osjg6")
+count = 2
+interval = 0.0
+x = 0.3
+x_step = 0.4
+path = PackedVector2Array()
+route = PackedVector2Array()
+
+[sub_resource type="Resource" id="w2_e2"]
+script = ExtResource("5_rfwmd")
+enemy = ExtResource("8_5s8wa")
+delay = 4.0
+count = 15
+interval = 0.3
+x = 0.0
+path = PackedVector2Array()
+route = PackedVector2Array(0, 0, 0.15, 0.05, 0.95, 0.1, 0.05, 0.2, 1, 0.25)
+
+[sub_resource type="Resource" id="w2_e3"]
+script = ExtResource("5_rfwmd")
+enemy = ExtResource("9_8p444")
+delay = 5.0
+count = 6
+interval = 0.6
+x = 0.15
+x_step = 0.14
+path = PackedVector2Array()
+route = PackedVector2Array()
+
+[sub_resource type="Resource" id="w2_e4"]
+script = ExtResource("5_rfwmd")
+enemy = ExtResource("6_lswn7")
+delay = 4.75
+count = 2
+interval = 3.0
+x = 0.85
+x_step = -0.7000000000000001
+path = PackedVector2Array()
+route = PackedVector2Array()
+
+[sub_resource type="Resource" id="w2"]
+script = ExtResource("4_8p444")
+events = Array[ExtResource("5_rfwmd")]([SubResource("w2_e1"), SubResource("w2_e2"), SubResource("w2_e3"), SubResource("w2_e4")])
+
+[resource]
+script = ExtResource("3_5s8wa")
+waves = Array[ExtResource("4_8p444")]([SubResource("w1"), SubResource("w2")])
+background = ExtResource("1_32tqp")
+music = ExtResource("2_8p444")

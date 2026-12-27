@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://d4cnhpa5fc2rr"]
+
+[ext_resource type="PackedScene" uid="uid://cow8afirmlkae" path="res://scenes/enemies/enemy.tscn" id="1_10jfs"]
+[ext_resource type="Script" uid="uid://b5cbsxb3o4jl3" path="res://scripts/enemies/enemy_white.gd" id="2_3rdvw"]
+
+[node name="EnemyWhite" unique_id=1521188154 instance=ExtResource("1_10jfs")]
+script = ExtResource("2_3rdvw")
+mixed_drop_chance = 0.5
+hp = 15.0
+points = 150
+outline = 0
+drop_chance = 1.0
+speed = 50.0
+can_revenge = false
+
+[node name="Sprite2D" parent="." index="0" unique_id=537712695]
+frame = 24

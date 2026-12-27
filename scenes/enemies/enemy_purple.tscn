@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://v8oux5c3qyi7"]
 
-[ext_resource type="PackedScene" uid="uid://cow8afirmlkae" path="res://scenes/enemy.tscn" id="1_base"]
-[ext_resource type="Script" uid="uid://cih42kxbbgqo4" path="res://scripts/enemy_purple.gd" id="2_script"]
+[ext_resource type="PackedScene" uid="uid://cow8afirmlkae" path="res://scenes/enemies/enemy.tscn" id="1_base"]
+[ext_resource type="Script" uid="uid://cih42kxbbgqo4" path="res://scripts/enemies/enemy_purple.gd" id="2_script"]
 
 [node name="EnemyPurple" unique_id=437831742 instance=ExtResource("1_base")]
 script = ExtResource("2_script")

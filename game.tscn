@@ -4,6 +4,7 @@
 [ext_resource type="Shader" uid="uid://cat3xg3u33f27" path="res://scripts/mode7.gdshader" id="1_fc0e3"]
 [ext_resource type="AudioStream" uid="uid://7tmjcsq3jdly" path="res://assets/audio/MassiveX.mp3" id="2_ryrav"]
 [ext_resource type="Texture2D" uid="uid://cydrcajfwpsu5" path="res://assets/grass.png" id="3_feb5d"]
+[ext_resource type="Resource" uid="uid://y187p1y4j87e" path="res://levels/level_2.tres" id="4_x5p1p"]
 [ext_resource type="PackedScene" uid="uid://bo1dp4gmjgg8e" path="res://scenes/player.tscn" id="5_7jktm"]
 [ext_resource type="Script" uid="uid://d3n6s3jdxux22" path="res://scripts/wave_runner.gd" id="6_runner"]
 [ext_resource type="Resource" uid="uid://01n5dg5h27ea" path="res://levels/level_1.tres" id="7_level"]
@@ -21,6 +22,9 @@
 [ext_resource type="Script" uid="uid://dp4mxedrlyspp" path="res://scripts/powerup_slots.gd" id="19_slots"]
 [ext_resource type="Script" uid="uid://b8edvag34k0tc" path="res://scripts/tally.gd" id="20_tally"]
 [ext_resource type="Script" uid="uid://hwnayaeos4fp" path="res://scripts/level.gd" id="21_level_script"]
+[ext_resource type="Script" uid="uid://xxfs3os1e5e2" path="res://scripts/screen_fade.gd" id="22_fade"]
+[ext_resource type="Shader" uid="uid://c1ayiwu3vu1yc" path="res://scripts/screen_fade.gdshader" id="23_fade_shader"]
+[ext_resource type="AudioStream" uid="uid://1wocno1rqbqj" path="res://assets/audio/alarm.wav" id="24_alarm"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_g4v7s"]
 shader = ExtResource("1_fc0e3")
@@ -160,15 +164,21 @@ _data = {
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_slot1"]
 atlas = ExtResource("9_sheet")
-region = Rect2(120, 28, 24, 15)
+region = Rect2(168, 28, 24, 15)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_slot2"]
 atlas = ExtResource("9_sheet")
-region = Rect2(120, 28, 24, 15)
+region = Rect2(168, 28, 24, 15)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_slot3"]
 atlas = ExtResource("9_sheet")
-region = Rect2(120, 28, 24, 15)
+region = Rect2(168, 28, 24, 15)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fade"]
+shader = ExtResource("23_fade_shader")
+shader_parameter/mosaic = 1.0
+shader_parameter/brightness = 1.0
+shader_parameter/white = 0.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_snes"]
 shader = ExtResource("8_snes")
@@ -181,7 +191,7 @@ shader_parameter/scanlines = 0.0
 [node name="Game" type="Node2D" unique_id=1220258468 groups=["game"]]
 texture_filter = 1
 script = ExtResource("1_7jktm")
-levels = Array[ExtResource("21_level_script")]([ExtResource("7_level")])
+levels = Array[ExtResource("21_level_script")]([ExtResource("7_level"), ExtResource("4_x5p1p")])
 
 [node name="Music" type="AudioStreamPlayer" parent="." unique_id=1860715979]
 stream = ExtResource("2_ryrav")
@@ -203,6 +213,10 @@ volume_db = 3.0
 
 [node name="ExtraLifeSfx" type="AudioStreamPlayer" parent="." unique_id=542673332]
 stream = ExtResource("15_extra_life")
+
+[node name="AlarmSfx" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("24_alarm")
+volume_db = -3.0
 
 [node name="EnemyShootSfx" type="AudioStreamPlayer" parent="." unique_id=1214145220]
 stream = ExtResource("14_enemy_shoot")
@@ -364,8 +378,10 @@ max_polyphony = 4
 [node name="Blackout" type="CanvasLayer" parent="." unique_id=1853038471]
 layer = 5
 visible = false
+script = ExtResource("22_fade")
 
 [node name="Black" type="ColorRect" parent="Blackout" unique_id=1073178599]
+material = SubResource("ShaderMaterial_fade")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

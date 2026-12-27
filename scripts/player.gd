@@ -176,8 +176,12 @@ func change_type(type: Bullet.Type) -> void:
 	bullet_type = type
 	type_change_sfx.play()
 	burst = 0
-	sprite.modulate = Color(3, 3, 3)
-	create_tween().tween_property(sprite, "modulate", Color.WHITE, 0.4)
+	Effect.spawn(self, Effect.Kind.SQUARE_RING, Effect.COLORS[type])
+	var swap := create_tween().set_loops(4) # palette swap blink
+	swap.tween_callback(sprite.set_material.bind(Effect.white_material()))
+	swap.tween_interval(0.05)
+	swap.tween_callback(sprite.set_material.bind(null))
+	swap.tween_interval(0.05)
 
 
 ## Waits for the next volley, skipping a beat at the end of each burst.
@@ -224,8 +228,10 @@ func hit() -> void:
 	if invuln > 0.0 or dead or leaving:
 		return
 	invuln = invuln_time
-	get_tree().call_group("enemy_bullets", "queue_free")
+	get_tree().call_group("enemy_bullets", "fizzle")
 	hit_taken.emit()
+	if not dead: # dying has its own, bigger one
+		Effect.spawn(self, Effect.Kind.EXPLOSION)
 
 
 ## Stage clear: take control away and fly up off the top of the screen.
@@ -279,6 +285,7 @@ func fly_in() -> void:
 
 func die() -> void:
 	dead = true
+	Effect.die(self, Effect.Kind.BIG_EXPLOSION)
 	hide()
 	set_physics_process(false)
 

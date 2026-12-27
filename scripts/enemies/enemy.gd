@@ -8,15 +8,18 @@ signal died
 
 enum View { TOP_DOWN, MODE7 }
 
+const FLASH_TIME := 0.05 ## Seconds a hit turns the sprite white, and the least it stays normal in between.
 const EDGE := 40.0 ## Enemies that chase the player keep this far from the screen edges.
 
 @export var view := View.TOP_DOWN ## Which view this enemy belongs to. Waves only spawn enemies of their own view.
 @export var hp := 6.0
 @export var points := 100
+@export var group_bonus := 0 ## Extra points for shooting down every enemy of its spawn event. 0 = none.
 @export var outline := Bullet.Outline.NONE ## Bullet types effective against this outline do extra damage. Also the colour of powerup it drops.
 @export var rams_player := false ## Hurts the player on contact, destroying itself.
+@export var follows_route := false ## Flies the route drawn for its group in the wave builder.
 @export var is_boss := false ## Killing it ends the stage (music stops, explosion, stage clear).
-@export_range(0.0, 1.0) var drop_chance := 0.25 ## Chance to drop a powerup matching its outline when shot down. No outline = no drop.
+@export_range(0.0, 1.0) var drop_chance := 0.25 ## Chance to drop a powerup when shot down. Its outline decides which (see drop_powerup).
 @export var powerup_scene: PackedScene = preload("res://scenes/powerup.tscn")
 
 @export_group("Movement")
@@ -33,10 +36,12 @@ const EDGE := 40.0 ## Enemies that chase the player keep this far from the scree
 @export var spread := 0.2 ## Radians between shots.
 
 var fire_timer := 0.0
+var route := PackedVector2Array() ## Line to fly along, in screen pixels; set by the wave runner. Only for follows_route.
 var start_x := 0.0
 var age := 0.0
 var alt := 0.0 ## Mode 7 altitude (see mode7.gd); set by the wave runner.
 var revenge_chance := 0.0 ## Chance to fire a white bullet at the player when shot down; set by the wave runner.
+var flash := 0.0 ## Seconds of white left. Runs on below 0 to space flashes out.
 var aim_angle := 0.0 ## Smooth facing; the sprite shows it snapped by rotation_step.
 
 @onready var sprite: Sprite2D = $Sprite2D
@@ -48,6 +53,12 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 
 
+func _process(delta: float) -> void:
+	flash -= delta
+	if flash <= 0.0 and sprite.material != null:
+		sprite.material = null
+
+
 func _physics_process(delta: float) -> void:
 	age += delta
 	if stay_time > 0.0 and age > stay_time:
@@ -56,8 +67,8 @@ func _physics_process(delta: float) -> void:
 	move(delta)
 	if is_queued_for_deletion():
 		return
-	if not get_viewport_rect().grow(60).has_point(position) and position.y > 0.0:
-		queue_free() # flew off screen
+	if is_gone():
+		queue_free()
 		return
 
 	fire_timer -= delta
@@ -69,6 +80,11 @@ func _physics_process(delta: float) -> void:
 ## Override: one physics frame of movement. Drifts straight down by default.
 func move(delta: float) -> void:
 	position.y += speed * delta
+
+
+## Override: true once it has flown off screen for good.
+func is_gone() -> bool:
+	return not get_viewport_rect().grow(60).has_point(position) and position.y > 0.0
 
 
 ## Override: the bullets of one volley. Aims at the player by default.
@@ -137,12 +153,15 @@ func damage(amount: float, type: Bullet.Type) -> void:
 	if hp <= 0:
 		return # already dying this frame
 	hp -= Bullet.damage_against(type, amount, outline)
-	modulate = Color(3, 3, 3)
-	create_tween().tween_property(self, "modulate", Color.WHITE, 0.1)
+	if hp > 0 and flash <= -FLASH_TIME: # rapid fire makes it flicker instead of staying white
+		flash = FLASH_TIME
+		sprite.material = Effect.white_material()
 	if hp <= 0:
+		sprite.material = null
+		death_effect()
 		get_tree().call_group("game", "add_score", points)
 		died.emit()
-		if outline != Bullet.Outline.NONE and randf() < drop_chance:
+		if randf() < drop_chance:
 			drop_powerup()
 		if can_revenge and randf() < revenge_chance:
 			revenge()
@@ -151,6 +170,11 @@ func damage(amount: float, type: Bullet.Type) -> void:
 		else:
 			get_tree().call_group("game", "enemy_killed")
 		queue_free()
+
+
+## Override: what it looks like when shot down (or when it rams the player).
+func death_effect() -> void:
+	Effect.die(self)
 
 
 ## One last white bullet, aimed at the player.
@@ -163,9 +187,15 @@ func revenge() -> void:
 	get_tree().current_scene.add_child.call_deferred(b) # deferred: we're inside a physics callback
 
 
+## Override: which powerup it drops, if any. Matches its outline by default; no outline = no drop.
 func drop_powerup() -> void:
+	if outline != Bullet.Outline.NONE:
+		spawn_powerup(Bullet.Type[Bullet.Outline.find_key(outline)]) # same colour names in both enums
+
+
+func spawn_powerup(type: Bullet.Type) -> void:
 	var powerup: Powerup = powerup_scene.instantiate()
-	powerup.type = Bullet.Type[Bullet.Outline.find_key(outline)] # same colour names in both enums
+	powerup.type = type
 	powerup.position = position
 	powerup.alt = alt
 	get_parent().add_child.call_deferred(powerup) # deferred: we're inside a physics callback
@@ -176,4 +206,5 @@ func _on_body_entered(body: Node) -> void: # rammed the player
 		return
 	if rams_player and body.has_method("hit") and Bullet.same_height(self, body):
 		body.hit()
+		death_effect()
 		queue_free()

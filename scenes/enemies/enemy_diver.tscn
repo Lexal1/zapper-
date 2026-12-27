@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://cfnxkh7yehkwg"]
+
+[ext_resource type="PackedScene" uid="uid://cow8afirmlkae" path="res://scenes/enemies/enemy.tscn" id="1_rahuj"]
+[ext_resource type="Script" uid="uid://6wsjo2k0qktb" path="res://scripts/enemies/enemy_diver.gd" id="2_rahuj"]
+
+[node name="EnemyDiver" unique_id=795874837 instance=ExtResource("1_rahuj")]
+script = ExtResource("2_rahuj")
+hover_y = 110.0
+dive_speed = 250.0
+dive_turn = 1.4
+dives = 3
+hp = 4.0
+points = 150
+outline = 2
+rams_player = true
+speed = 170.0
+fire_rate = 0.0
+
+[node name="Sprite2D" parent="." index="0" unique_id=537712695]
+frame = 23

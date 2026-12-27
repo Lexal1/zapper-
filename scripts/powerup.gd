@@ -4,9 +4,9 @@ extends Area2D
 ## the player touches it; game.gd decides what a set of three does.
 
 const FRAMES := {
-	Bullet.Type.YELLOW: 15,
-	Bullet.Type.BLUE: 16,
-	Bullet.Type.RED: 17,
+	Bullet.Type.YELLOW: 17,
+	Bullet.Type.BLUE: 18,
+	Bullet.Type.RED: 19,
 } ## Sprite sheet frame for each type.
 
 @export var type := Bullet.Type.YELLOW
@@ -47,6 +47,7 @@ func _physics_process(delta: float) -> void:
 		return
 	for body in get_overlapping_bodies():
 		if body.is_in_group("player") and not body.dead and not body.leaving and Bullet.same_height(self, body):
+			Effect.spawn(self, Effect.Kind.RING, Effect.COLORS[type])
 			get_tree().call_group("powerup_slots", "collect_powerup", type)
 			queue_free()
 			return

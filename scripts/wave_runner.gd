@@ -48,7 +48,8 @@ func play_wave(wave: Wave) -> void:
 	var length := 0.0
 	for e in wave.events:
 		play_event(e, wave)
-		length = max(length, e.delay + (e.count - 1) * e.interval)
+		for spawn in e.spawns():
+			length = max(length, spawn.y)
 	await wait(length + 0.05)
 	if wave.wait_for_clear:
 		while _alive() and not get_tree().get_nodes_in_group("enemies").is_empty():
@@ -58,8 +59,13 @@ func play_wave(wave: Wave) -> void:
 
 func play_event(e: SpawnEvent, wave: Wave) -> void:
 	var in_mode7 := wave.mode7
-	await wait(e.delay)
-	for k in e.count:
+	var kills: Array[int] = [0] # shared with the died signals below
+	var spawns := e.spawns()
+	spawns.sort_custom(func(a, b): return a.y < b.y) # a path can double back in time
+	var now := 0.0
+	for spawn in spawns:
+		await wait(spawn.y - now)
+		now = spawn.y
 		if not _alive():
 			return
 		var width := get_viewport().get_visible_rect().size.x
@@ -70,13 +76,24 @@ func play_event(e: SpawnEvent, wave: Wave) -> void:
 				"mode 7" if enemy_mode7 else "top-down", "mode 7" if in_mode7 else "top-down"])
 			enemy.free()
 			return
-		enemy.position = Vector2(clampf(e.x + e.x_step * k, 0.0, 1.0) * width, -30)
+		enemy.position = Vector2(spawn.x * width, -30)
 		var mode7: Mode7 = get_tree().get_first_node_in_group("mode7")
 		if in_mode7 and mode7:
-			enemy.set("alt", mode7.height_to_alt(clampf(e.height + e.height_step * k, 0.0, 1.0)))
+			enemy.set("alt", mode7.height_to_alt(spawn.z))
 		enemy.set("revenge_chance", wave.revenge_chance)
+		if enemy is Enemy and enemy.group_bonus > 0:
+			enemy.died.connect(_on_group_enemy_died.bind(enemy.group_bonus, kills, e.count))
+		if enemy is Enemy and enemy.follows_route:
+			for point in SpawnEvent.smooth(e.route):
+				enemy.route.append(point * get_viewport().get_visible_rect().size)
 		spawn_parent.add_child(enemy)
-		await wait(e.interval)
+
+
+## Pays out once every enemy of the event was shot down. Any that get away spoil it.
+func _on_group_enemy_died(bonus: int, kills: Array[int], count: int) -> void:
+	kills[0] += 1
+	if kills[0] == count:
+		get_tree().call_group("game", "group_cleared", bonus)
 
 
 func wait(seconds: float) -> void:

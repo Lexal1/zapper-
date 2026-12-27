@@ -4,10 +4,22 @@
 [ext_resource type="Script" uid="uid://yss8l4pimt61" path="res://scripts/wave.gd" id="2_j16fd"]
 [ext_resource type="AudioStream" uid="uid://c648rrfwdpyrv" path="res://assets/audio/PointOfNoReturn.mp3" id="2_twhus"]
 [ext_resource type="Script" uid="uid://cvxv50fb3rlhc" path="res://scripts/spawn_event.gd" id="3_3x1hp"]
-[ext_resource type="PackedScene" uid="uid://v8oux5c3qyi7" path="res://scenes/enemy_purple.tscn" id="4_e1ci1"]
+[ext_resource type="PackedScene" uid="uid://v8oux5c3qyi7" path="res://scenes/enemies/enemy_purple.tscn" id="4_e1ci1"]
 [ext_resource type="Texture2D" uid="uid://de5tfaos2u12w" path="res://assets/city.png" id="background"]
-[ext_resource type="PackedScene" path="res://scenes/enemy_blue.tscn" id="blue"]
-[ext_resource type="PackedScene" path="res://scenes/enemy_red.tscn" id="red"]
+[ext_resource type="PackedScene" uid="uid://cfnxkh7yehkwg" path="res://scenes/enemies/enemy_diver.tscn" id="blue"]
+[ext_resource type="PackedScene" uid="uid://be3alxxkm3nbr" path="res://scenes/enemies/enemy_red.tscn" id="red"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_popcorn.tscn" id="popcorn"]
+
+[sub_resource type="Resource" id="e_popcorn"]
+script = ExtResource("3_3x1hp")
+enemy = ExtResource("popcorn")
+count = 8
+interval = 0.25
+x = 0.3
+
+[sub_resource type="Resource" id="w_popcorn"]
+script = ExtResource("2_j16fd")
+events = Array[ExtResource("3_3x1hp")]([SubResource("e_popcorn")])
 
 [sub_resource type="Resource" id="e_blue"]
 script = ExtResource("3_3x1hp")
@@ -46,7 +58,7 @@ events = Array[ExtResource("3_3x1hp")]([SubResource("e1")])
 
 [resource]
 script = ExtResource("1_53rp7")
-waves = Array[ExtResource("2_j16fd")]([SubResource("w_blue"), SubResource("w_red"), SubResource("w1")])
+waves = Array[ExtResource("2_j16fd")]([SubResource("w_popcorn"), SubResource("w_blue"), SubResource("w_red"), SubResource("w1")])
 background = ExtResource("background")
 music = ExtResource("2_twhus")
 intro = false

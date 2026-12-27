@@ -5,11 +5,18 @@ extends Node2D
 const STAGE_CLEAR := preload("uid://dyd7y2c4ro4cr")
 
 @export var levels: Array[Level] = [] ## Stages, in order.
-@export var blackout_time := 2.0 ## Seconds of black screen between stages.
+@export var blackout_time := 1.0 ## Seconds of black screen between stages.
 @export var lives := 3
 @export var extra_life_score := 65536 ## An extra life every time the score passes a multiple of this.
 @export var mixed_set_score := 10000 ## Bonus for one of each powerup.
 @export var same_type_score := 1000 ## Bonus for three powerups matching the ship's current type.
+
+const SHAKE_RATE := 30.0 ## Shake positions per second.
+const HIT_PAUSE := 0.1 ## Seconds the action nearly freezes when the player is hit.
+const ALARM_BEATS := 2 ## The low health alarm sounds every this many beats of the music.
+const ALARM_GAP := 0.25 ## Least seconds between alarms, so the music looping can't double one up.
+const DEFAULT_BPM := 160.0 ## For music with no BPM in its import settings.
+const MP3_DELAY := 0.03 ## MP3s start with a sliver of silence, so their beats land this much later.
 
 var score := 0
 var shown_score := 0 ## What the HUD displays; lags behind score while the tally counts up.
@@ -17,13 +24,18 @@ var extra_lives := 0 ## Extra lives earned from score so far.
 var game_over := false
 var stage_cleared := false
 var level_index := 0
+var alarm_on := false ## The boss is nearly dead.
+var alarm_step := -1 ## Which alarm slot of the music we're in.
+var shake := 0.0 ## Seconds of screen shake left.
+var shake_length := 1.0
+var shake_size := 0.0 ## In pixels.
 
 @onready var mode7: Mode7 = $SubViewportContainer
 @onready var player: CharacterBody2D = $Player
 @onready var hud: Hud = $HUD
 @onready var tally: Label = $HUD/Tally
 @onready var wave_runner: Node = $WaveRunner
-@onready var blackout: CanvasLayer = $Blackout
+@onready var blackout: ScreenFade = $Blackout
 
 @onready var music: AudioStreamPlayer = $Music
 @onready var default_music: AudioStream = music.stream ## For levels without their own.
@@ -33,12 +45,78 @@ var level_index := 0
 @onready var excellent_sfx: AudioStreamPlayer = $ExcellentSfx
 @onready var enemy_shoot_sfx: AudioStreamPlayer = $EnemyShootSfx
 @onready var extra_life_sfx: AudioStreamPlayer = $ExtraLifeSfx
+@onready var alarm_sfx: AudioStreamPlayer = $AlarmSfx
 
 
 func _ready() -> void:
 	update_hud()
+	blackout.fade_in()
 	if not levels.is_empty():
 		start_level.call_deferred()
+
+
+func _process(delta: float) -> void:
+	update_alarm()
+	shake = maxf(shake - delta, 0.0)
+	# Whole sprite pixels, and only upwards: the floor has spare rows at the bottom, so no edge shows.
+	# Moves the playfield's canvas only, so positions, aiming and the HUD aren't affected.
+	var down := int(shake * SHAKE_RATE) % 2 == 0
+	var height := 0.0 if down else ceilf(shake_size * shake / shake_length / 2.0) * 2.0
+	get_viewport().canvas_transform = Transform2D(0.0, Vector2(0.0, -height))
+
+
+## The viewport and time scale outlive this scene (on a retry, or in the wave builder).
+func _exit_tree() -> void:
+	get_viewport().canvas_transform = Transform2D.IDENTITY
+	Engine.time_scale = 1.0
+
+
+func shake_screen(pixels: float, seconds: float) -> void:
+	shake_size = pixels
+	shake_length = seconds
+	shake = seconds
+
+
+## A very short freeze that gives a hit some weight.
+func hit_pause() -> void:
+	Engine.time_scale = 0.05
+	await get_tree().create_timer(HIT_PAUSE, true, false, true).timeout
+	Engine.time_scale = 1.0
+
+
+## The boss is on its last legs: sound the alarm until it (or the player) is done for.
+func boss_weak() -> void:
+	if game_over or stage_cleared:
+		return
+	alarm_on = true
+	alarm_step = current_alarm_step() # wait for the next beat instead of starting between two
+
+
+## Follows the music's own position rather than a timer, so it can't drift off the beat.
+func update_alarm() -> void:
+	if not alarm_on or not music.playing:
+		return
+	var step := current_alarm_step()
+	if step == alarm_step:
+		return
+	alarm_step = step
+	if not alarm_sfx.playing or alarm_sfx.get_playback_position() > ALARM_GAP:
+		alarm_sfx.play()
+
+
+## The music's position, counted in alarms.
+func current_alarm_step() -> int:
+	var bpm: float = music.stream.get("bpm") if music.stream.get("bpm") else DEFAULT_BPM
+	var time := music.get_playback_position() + AudioServer.get_time_since_last_mix()
+	if music.stream is AudioStreamMP3:
+		time -= MP3_DELAY
+	return floori(time * bpm / 60.0 / ALARM_BEATS)
+
+
+## The boss's wreck went up.
+func big_blast() -> void:
+	shake_screen(12.0, 0.7)
+	blackout.flash()
 
 
 ## Sets up the current stage, plays its intro if it has one, then starts the music and waves.
@@ -54,10 +132,10 @@ func start_level() -> void:
 	wave_runner.run(level)
 
 
-## Cuts to black, tidies up the old stage and starts the next one.
+## Fades to black, tidies up the old stage and starts the next one.
 func next_level() -> void:
 	level_index += 1
-	blackout.show()
+	await blackout.fade_out()
 	music.stop()
 	hud.banner.hide()
 	tally.hide()
@@ -68,7 +146,7 @@ func next_level() -> void:
 	if black.time_left > 0.0:
 		await black.timeout
 	start_level()
-	blackout.hide()
+	blackout.fade_in()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -79,6 +157,16 @@ func _unhandled_input(event: InputEvent) -> void:
 ## An enemy (not the boss) was shot down.
 func enemy_killed() -> void:
 	kill_sfx.play()
+
+
+## Every enemy of a group with a bonus was shot down.
+func group_cleared(bonus: int) -> void:
+	if game_over:
+		return
+	if not stage_cleared: # don't cover up the stage clear banner
+		hud.show_banner("BONUS +%d" % bonus, 1.2)
+	excellent_sfx.play()
+	add_score(bonus)
 
 
 ## An enemy fired a volley. Shared by all enemies, so it isn't cut off when the shooter dies.
@@ -102,7 +190,7 @@ func award_extra_lives(reached: int) -> void:
 	lives += earned
 	update_hud()
 	extra_life_sfx.play()
-	Hud.pop(hud.lives_label, 1.6)
+	Hud.hop(hud.lives_label, 12.0)
 	if not stage_cleared: # don't cover up the stage clear banner
 		hud.show_banner("EXTRA LIFE!", 1.2)
 
@@ -135,7 +223,7 @@ func _on_powerups_set_completed(collected: Array[Bullet.Type]) -> void:
 func score_same_type() -> void:
 	if not stage_cleared: # don't cover up the stage clear banner
 		hud.show_banner("+%d" % same_type_score, 0.8)
-	Hud.pop(hud.score_label, 1.3)
+	Hud.hop(hud.score_label)
 	add_score(same_type_score)
 
 
@@ -145,8 +233,12 @@ func _on_player_hit_taken() -> void:
 	lives -= 1
 	player.die_sfx.play()
 	update_hud()
+	hud.show_life_lost()
+	shake_screen(6.0, 0.35)
+	hit_pause()
 	if lives <= 0:
 		game_over = true
+		alarm_on = false
 		player.die()
 		mode7.stop_ground()
 		hud.show_banner("GAME OVER\npress X to retry")
@@ -158,7 +250,9 @@ func boss_defeated() -> void:
 	if game_over or stage_cleared:
 		return
 	stage_cleared = true
-	get_tree().call_group("enemy_bullets", "queue_free")
+	alarm_on = false
+	alarm_sfx.stop()
+	get_tree().call_group("enemy_bullets", "fizzle")
 	music.stop()
 	explode_sfx.play()
 
@@ -197,12 +291,12 @@ func tally_lives() -> void:
 	award_extra_lives(score)
 	tally.show_total(score)
 	hud.score_label.modulate = Color.WHITE
-	Hud.pop(hud.score_label, 1.3)
+	Hud.hop(hud.score_label)
 	excellent_sfx.play()
 
 
 func _on_tally_life_counted() -> void:
-	Hud.pop(hud.lives_label, 1.3)
+	Hud.hop(hud.lives_label)
 
 
 func _on_tally_score_counted(shown: int) -> void:

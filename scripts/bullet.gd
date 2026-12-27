@@ -181,6 +181,7 @@ func mix(other: Bullet) -> void:
 	alt = (alt + other.alt) / 2.0
 	type = MIXES[type][other.type]
 	other.queue_free()
+	Effect.spawn(self, Effect.Kind.RING, Effect.COLORS[type])
 	flash = FLASH_TIME
 	damage = MIX_DAMAGE
 	homing = 0.0
@@ -211,7 +212,7 @@ func wander(delta: float) -> void:
 
 ## Green: grows and hits harder after every few bullets swallowed.
 func eat(other: Bullet) -> void:
-	other.queue_free()
+	other.fizzle()
 	eaten += 1
 	if eaten % GREEN_BITES_PER_SIZE == 0:
 		damage += MIX_DAMAGE
@@ -238,6 +239,14 @@ func explode() -> void:
 			shard.alt_velocity = -direction.y * ORANGE_SPEED
 		shard.add_to_group("enemy_bullets") # cleared along with them when the player is hit
 		get_parent().add_child(shard)
+	queue_free()
+
+
+## Goes out with a little spark, when the player's hit or the boss's death clears the screen.
+func fizzle() -> void:
+	if is_queued_for_deletion():
+		return
+	Effect.spawn(self, Effect.Kind.FIZZLE, Effect.COLORS[type])
 	queue_free()
 
 
@@ -271,6 +280,11 @@ func try_hit(node: Node) -> void:
 	if is_queued_for_deletion() or node in already_hit or not Bullet.same_height(self, node):
 		return
 	if node.has_method("damage"): # an enemy
+		# Weak spots get a bigger spark in the bullet's colour, so matching colours visibly pays off.
+		if node is Enemy and node.outline in EFFECTIVE.get(type, []):
+			Effect.spawn(self, Effect.Kind.WEAK_SPARK, Effect.COLORS[type])
+		else:
+			Effect.spawn(self, Effect.Kind.SPARK)
 		node.damage(damage, type)
 	elif node.has_method("hit"): # the player
 		node.hit()

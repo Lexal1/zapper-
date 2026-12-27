@@ -1,20 +1,21 @@
 extends Enemy
-## Diver: loops once as a warning, then swoops at the player.
+## Diver: comes in from the nearest side, loops once as a warning, then swoops at the player.
 
 enum Stage { ENTER, SWOOP }
 
 const MAX_ANGLE := deg_to_rad(65) ## Steepest sideways angle of a dive, so it always leaves by the bottom.
+const SIDE_START := 30.0 ## How far past the side of the screen it starts.
 const COMMIT := 90.0 ## Stops steering this far above the player, so late dodges work.
 
 @export_group("Dive")
-@export var hover_y := 90.0 ## Height where it loops before swooping.
+@export var hover_y := 90.0 ## Height it flies in at and loops from before swooping.
 @export var dive_speed := 330.0 ## Top speed of the swoop.
 @export var dive_turn := 1.8 ## How sharply it curves toward the player, in radians per second.
 @export var dives := 3 ## Attacks before it flies off for good.
 
 var stage := Stage.ENTER
-var side := 1.0 ## Which way it loops.
-var heading := PI / 2 ## Direction of flight.
+var side := 1.0 ## Which way it flies in and loops: 1 = from the left, -1 = from the right.
+var heading := 0.0 ## Direction of flight.
 var turned := 0.0 ## Radians flown of the current loop.
 var flight_speed := 0.0
 
@@ -22,18 +23,27 @@ var flight_speed := 0.0
 func _ready() -> void:
 	super()
 	side = side_to_middle()
+	enter()
+
+
+## Lines up just off the side of the screen nearest its spawn position.
+func enter() -> void:
+	stage = Stage.ENTER
+	turned = 0.0
+	heading = 0.0 if side > 0.0 else PI
+	position = Vector2(-SIDE_START if side > 0.0 else get_viewport_rect().size.x + SIDE_START, hover_y)
+	face(heading)
 
 
 ## Flies in, does one loop as the player's warning, then swoops at them without ever stopping.
-## Leaves by the bottom and comes back in from the top until it's out of dives.
+## Leaves by the bottom and comes back in from the same side until it's out of dives.
 func move(delta: float) -> void:
 	match stage:
-		Stage.ENTER: # straight down to hover_y, then one full loop
-			if position.y < hover_y and turned == 0.0:
-				position.y += speed * delta
-				face(PI / 2)
+		Stage.ENTER: # straight across to its spawn position, then a loop that ends facing down
+			if (start_x - position.x) * side > 0.0 and turned == 0.0:
+				position.x += side * speed * delta
 				return
-			if loop(speed, delta) >= TAU:
+			if loop(speed, delta) >= TAU + PI / 2:
 				stage = Stage.SWOOP
 				flight_speed = speed
 		Stage.SWOOP:
@@ -48,10 +58,7 @@ func move(delta: float) -> void:
 				if dives <= 0:
 					queue_free()
 					return
-				position = Vector2(start_x, -30.0)
-				stage = Stage.ENTER
-				heading = PI / 2
-				turned = 0.0
+				enter()
 
 
 ## Flies along a circle toward `side`. Returns how far around it has gone.

@@ -23,7 +23,7 @@ func count_up(base: int, multiplier: int) -> void:
 	for i in multiplier:
 		text = "%d x %d" % [base, i + 1]
 		play_blip(1.0 + i * 0.2)
-		Hud.pop(self, 1.4, true)
+		Hud.hop(self)
 		life_counted.emit()
 		await get_tree().create_timer(0.4).timeout
 	await get_tree().create_timer(0.25).timeout
@@ -38,7 +38,7 @@ func count_up(base: int, multiplier: int) -> void:
 func show_total(total: int) -> void:
 	text = "TOTAL %d" % total
 	modulate = COLORS[1]
-	Hud.pop(self, 1.6, true)
+	Hud.hop(self, 12.0)
 
 
 ## One frame of the count up; progress goes from 0 to 1.
