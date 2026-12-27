@@ -26,6 +26,7 @@
 [ext_resource type="Shader" uid="uid://c1ayiwu3vu1yc" path="res://scripts/screen_fade.gdshader" id="23_fade_shader"]
 [ext_resource type="AudioStream" uid="uid://1wocno1rqbqj" path="res://assets/audio/alarm.wav" id="24_alarm"]
 [ext_resource type="AudioStream" uid="uid://cq07jijfnyi7d" path="res://assets/audio/pickup.wav" id="25_pickup"]
+[ext_resource type="Shader" uid="uid://b2g0n6j6ca2lx" path="res://scripts/shadow.gdshader" id="26_shadow"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_g4v7s"]
 shader = ExtResource("1_fc0e3")
@@ -44,6 +45,9 @@ shader_parameter/RAIL_A = Color(1, 1, 1, 1)
 shader_parameter/RAIL_B = Color(0.82, 0.06, 0.3, 1)
 shader_parameter/OFF_TRACK = Color(0, 0.1, 0.3, 0.55)
 shader_parameter/FOG = 0.6
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_shadow"]
+shader = ExtResource("26_shadow")
 
 [sub_resource type="Animation" id="Animation_ryrav"]
 length = 0.001
@@ -70,6 +74,18 @@ tracks/1/keys = {
 "transitions": PackedFloat32Array(1),
 "update": 0,
 "values": [Vector2(0, 0)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".:blend")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
 }
 
 [sub_resource type="Animation" id="Animation_eow3j"]
@@ -113,6 +129,18 @@ tracks/2/keys = {
 "method": &"mid_transition"
 }]
 }
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath(".:blend")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 2.5),
+"transitions": PackedFloat32Array(-1.772, 1),
+"update": 0,
+"values": [1.0, 0.0]
+}
 
 [sub_resource type="Animation" id="Animation_j5wjh"]
 resource_name = "tomode"
@@ -155,12 +183,45 @@ tracks/2/keys = {
 "method": &"mid_transition"
 }]
 }
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath(".:blend")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 2.5),
+"transitions": PackedFloat32Array(-1.772, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_vef74"]
 _data = {
 &"RESET": SubResource("Animation_ryrav"),
 &"tobase": SubResource("Animation_eow3j"),
 &"tomode": SubResource("Animation_j5wjh")
+}
+
+[sub_resource type="Animation" id="Animation_stop_ground"]
+resource_name = "stop_ground"
+length = 2.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:ground_power")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 2.5),
+"transitions": PackedFloat32Array(0.5643, 1),
+"update": 0,
+"values": [1.0, 0.0]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_ground"]
+_data = {
+&"stop_ground": SubResource("Animation_stop_ground")
 }
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_slot1"]
@@ -175,11 +236,230 @@ region = Rect2(168, 28, 24, 15)
 atlas = ExtResource("9_sheet")
 region = Rect2(168, 28, 24, 15)
 
+[sub_resource type="Animation" id="Animation_cycle_banner"]
+resource_name = "cycle_banner"
+length = 0.4
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:banner_swatch")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.08, 0.16, 0.24, 0.32, 0.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [20, 31, 10, 31, 28, 31]
+}
+
+[sub_resource type="Animation" id="Animation_type_banner"]
+resource_name = "type_banner"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Banner:visible_ratio")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:banner_swatch")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [31]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_banner"]
+_data = {
+&"cycle_banner": SubResource("Animation_cycle_banner"),
+&"type_banner": SubResource("Animation_type_banner")
+}
+
+[sub_resource type="Animation" id="Animation_life_lost"]
+resource_name = "life_lost"
+length = 0.4
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:lives_swatch")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.08, 0.16, 0.24, 0.32, 0.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [8, 31, 8, 31, 8, 31]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_lives"]
+_data = {
+&"life_lost": SubResource("Animation_life_lost")
+}
+
+[sub_resource type="Animation" id="Animation_blink_retry"]
+resource_name = "blink_retry"
+length = 0.8
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Retry:visible")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.4),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_retry"]
+_data = {
+&"blink_retry": SubResource("Animation_blink_retry")
+}
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_fade"]
 shader = ExtResource("23_fade_shader")
 shader_parameter/mosaic = 1.0
 shader_parameter/brightness = 1.0
 shader_parameter/white = 0.0
+
+[sub_resource type="Animation" id="Animation_fade_in"]
+resource_name = "fade_in"
+length = 0.6
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:visible")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.6),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:brightness")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.6),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".:white")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+
+[sub_resource type="Animation" id="Animation_fade_out"]
+resource_name = "fade_out"
+length = 0.6
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:visible")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:brightness")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.6),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [1.0, 0.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".:white")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+
+[sub_resource type="Animation" id="Animation_flash"]
+resource_name = "flash"
+length = 0.4
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:visible")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.4),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:brightness")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".:white")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.4),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.8, 0.0]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_fade"]
+_data = {
+&"fade_in": SubResource("Animation_fade_in"),
+&"fade_out": SubResource("Animation_fade_out"),
+&"flash": SubResource("Animation_flash")
+}
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_snes"]
 shader = ExtResource("8_snes")
@@ -193,7 +473,6 @@ shader_parameter/scanlines = 0.0
 texture_filter = 1
 script = ExtResource("1_7jktm")
 levels = Array[ExtResource("21_level_script")]([ExtResource("7_level"), ExtResource("4_x5p1p")])
-lives = 4
 extra_life_score = 65537
 
 [node name="Music" type="AudioStreamPlayer" parent="." unique_id=1860715979]
@@ -206,6 +485,10 @@ stream = ExtResource("10_explode")
 stream = ExtResource("11_kill")
 volume_db = -6.0
 max_polyphony = 3
+
+[node name="GroupKillSfx" type="AudioStreamPlayer" parent="." unique_id=1207017869]
+stream = ExtResource("11_kill")
+volume_db = -6.0
 
 [node name="TypeChangeFailSfx" type="AudioStreamPlayer" parent="." unique_id=1086278632]
 stream = ExtResource("12_fail")
@@ -273,10 +556,14 @@ texture = ExtResource("3_feb5d")
 centered = false
 
 [node name="Shadows" type="Node2D" parent="SubViewportContainer" unique_id=751390785]
+material = SubResource("ShaderMaterial_shadow")
 script = ExtResource("17_shadows")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="SubViewportContainer" unique_id=145239991]
 libraries/ = SubResource("AnimationLibrary_vef74")
+
+[node name="GroundAnimation" type="AnimationPlayer" parent="SubViewportContainer" unique_id=1121649771]
+libraries/ = SubResource("AnimationLibrary_ground")
 
 [node name="Player" parent="." unique_id=1065898688 instance=ExtResource("5_7jktm")]
 position = Vector2(320, 400)
@@ -355,7 +642,6 @@ stretch_mode = 5
 stream = ExtResource("25_pickup")
 
 [node name="Banner" type="Label" parent="HUD" unique_id=1898332332]
-visible = false
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -370,7 +656,6 @@ theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 32
 text = "WAVE 1"
 horizontal_alignment = 1
-vertical_alignment = 1
 
 [node name="Tally" type="Label" parent="HUD" unique_id=10467277]
 visible = false
@@ -396,6 +681,33 @@ stream = ExtResource("11_kill")
 volume_db = -10.0
 max_polyphony = 4
 
+[node name="Retry" type="Label" parent="HUD" unique_id=1502837461]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = 90.0
+offset_right = 200.0
+offset_bottom = 120.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "PRESS X TO RETRY"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BannerAnimation" type="AnimationPlayer" parent="HUD" unique_id=1228795889]
+libraries/ = SubResource("AnimationLibrary_banner")
+
+[node name="LivesAnimation" type="AnimationPlayer" parent="HUD" unique_id=310406757]
+libraries/ = SubResource("AnimationLibrary_lives")
+
+[node name="RetryAnimation" type="AnimationPlayer" parent="HUD" unique_id=940684528]
+libraries/ = SubResource("AnimationLibrary_retry")
+
 [node name="Blackout" type="CanvasLayer" parent="." unique_id=1853038471]
 layer = 5
 visible = false
@@ -410,6 +722,9 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Blackout" unique_id=1854746940]
+libraries/ = SubResource("AnimationLibrary_fade")
 
 [node name="SNESFilter" type="CanvasLayer" parent="." unique_id=390492427]
 layer = 10

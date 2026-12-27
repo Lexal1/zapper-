@@ -15,7 +15,7 @@ const EDGE := 40.0 ## Enemies that chase the player keep this far from the scree
 @export var hp := 6.0
 @export var points := 100
 @export var group_bonus := 0 ## Extra points for shooting down every enemy of its spawn event. 0 = none.
-@export var outline := Bullet.Outline.NONE ## Bullet types effective against this outline do extra damage. Also the colour of powerup it drops.
+@export var outline := Bullet.Outline.NONE ## Bullet types effective against this outline do extra damage. Also the colour of powerup it drops, unless the player needs another to finish three of a kind.
 @export var rams_player := false ## Hurts the player on contact, destroying itself.
 @export var follows_route := false ## Flies the route drawn for its group in the wave builder.
 @export var is_boss := false ## Killing it ends the stage (music stops, explosion, stage clear).
@@ -41,6 +41,7 @@ var start_x := 0.0
 var age := 0.0
 var alt := 0.0 ## Mode 7 altitude (see mode7.gd); set by the wave runner.
 var revenge_chance := 0.0 ## Chance to fire a white bullet at the player when shot down; set by the wave runner.
+var group_kill := 0 ## Which kill of its bonus group this was, counting from 1; set by the wave runner. 0 = no bonus group.
 var flash := 0.0 ## Seconds of white left. Runs on below 0 to space flashes out.
 var aim_angle := 0.0 ## Smooth facing; the sprite shows it snapped by rotation_step.
 
@@ -168,7 +169,7 @@ func damage(amount: float, type: Bullet.Type) -> void:
 		if is_boss:
 			get_tree().call_group("game", "boss_defeated")
 		else:
-			get_tree().call_group("game", "enemy_killed")
+			get_tree().call_group("game", "enemy_killed", group_kill)
 		queue_free()
 
 
@@ -187,10 +188,21 @@ func revenge() -> void:
 	get_tree().current_scene.add_child.call_deferred(b) # deferred: we're inside a physics callback
 
 
-## Override: which powerup it drops, if any. Matches its outline by default; no outline = no drop.
+## Override: which powerup it drops, if any. No outline = no drop. Otherwise it's the third of a kind
+## if the player holds a matching pair, or else the colour of its outline.
 func drop_powerup() -> void:
-	if outline != Bullet.Outline.NONE:
+	if outline == Bullet.Outline.NONE:
+		return
+	var held := held_powerups()
+	if held.size() == 2 and held[0] == held[1]:
+		spawn_powerup(held[0])
+	else:
 		spawn_powerup(Bullet.Type[Bullet.Outline.find_key(outline)]) # same colour names in both enums
+
+
+## What the player has collected towards the current set.
+func held_powerups() -> Array[Bullet.Type]:
+	return get_tree().get_first_node_in_group("powerup_slots").powerups
 
 
 func spawn_powerup(type: Bullet.Type) -> void:

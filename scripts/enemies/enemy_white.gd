@@ -1,12 +1,6 @@
 extends Enemy
-## Drifter: floats straight down, spraying a fan of shots below it.
 
 @export_range(0.0, 1.0) var mixed_drop_chance := 0.5 ## Chance to drop the third colour when the player holds two different ones.
-
-
-func fire_volley() -> void:
-	fan(PI / 2) # straight down
-
 
 ## Without an outline it helps with the player's set instead: any colour to start one,
 ## the third of a kind to finish one, or sometimes the last colour for the mixed bonus.
@@ -14,7 +8,7 @@ func drop_powerup() -> void:
 	if outline != Bullet.Outline.NONE:
 		super()
 		return
-	var held: Array[Bullet.Type] = get_tree().get_first_node_in_group("powerup_slots").powerups
+	var held := held_powerups()
 	if held.is_empty():
 		spawn_powerup(Powerup.FRAMES.keys().pick_random())
 	elif held.size() == 2 and held[0] == held[1]:

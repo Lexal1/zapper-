@@ -4,25 +4,33 @@ extends CanvasLayer
 ## tally have their own scripts.
 
 const LETTER_TIME := 0.025 ## Seconds per letter as banners type out.
-const COLOR_TIME := 0.08
 const HOP_STEP := 0.04
-const BANNER_COLORS: Array[int] = [Palette.YELLOW, Palette.WHITE, Palette.ORANGE, Palette.WHITE, Palette.CYAN]
-const HURT_COLORS: Array[int] = [Palette.SCARLET, Palette.WHITE, Palette.SCARLET, Palette.WHITE, Palette.SCARLET]
 
-var banner_tween: Tween
+## Palette swatches, keyed by the animations (as numbers: see the enum in palette.gd).
+var banner_swatch := Palette.WHITE:
+	set(value):
+		banner_swatch = value
+		tint(banner, value)
+var lives_swatch := Palette.WHITE:
+	set(value):
+		lives_swatch = value
+		tint(lives_label, value)
 
 @onready var score_label: Label = $Score ## The master score, over all stages.
 @onready var stage_score_label: Label = $StageScore
 @onready var lives_label: Label = $Lives
 @onready var banner: Label = $Banner
+@onready var banner_animation: AnimationPlayer = $BannerAnimation
+@onready var lives_animation: AnimationPlayer = $LivesAnimation
+@onready var retry_animation: AnimationPlayer = $RetryAnimation
 
 
 func show_score(score: int) -> void:
-	score_label.text = "SCORE %d" % score
+	stage_score_label.text = str(score)
 
 
 func show_stage_score(score: int) -> void:
-	stage_score_label.text = str(score)
+	score_label.text = "SCORE %d" % score
 
 
 func show_lives(lives: int) -> void:
@@ -33,23 +41,27 @@ func show_lives(lives: int) -> void:
 func show_banner(text: String, seconds := 0.0) -> void:
 	banner.text = text
 	banner.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING # so it stays centred
-	banner.visible_characters = 0
+	banner.visible_ratio = 0.0
 	banner.show()
-	if banner_tween:
-		banner_tween.kill()
-	banner_tween = banner.create_tween()
-	banner_tween.tween_property(banner, "visible_characters", text.length(), text.length() * LETTER_TIME)
-	cycle(banner_tween, banner, BANNER_COLORS)
+	banner_animation.stop()
+	banner_animation.play("type_banner", -1, 1.0 / (text.length() * LETTER_TIME)) # it's 1 second long
+	banner_animation.queue("cycle_banner")
 	if seconds > 0.0:
 		await get_tree().create_timer(seconds).timeout
 		if banner.text == text:
 			banner.hide()
 
 
+## Blinks the retry prompt until the scene reloads.
+func show_retry() -> void:
+	retry_animation.play("blink_retry")
+
+
 ## The lives counter blinks red when one is lost.
 func show_life_lost() -> void:
 	hop(lives_label)
-	cycle(lives_label.create_tween(), lives_label, HURT_COLORS)
+	lives_animation.stop()
+	lives_animation.play("life_lost")
 
 
 ## Colours a label's letters but not their outline, so both stay on the palette.
@@ -57,15 +69,8 @@ static func tint(label: Label, swatch: int) -> void:
 	label.add_theme_color_override("font_color", Palette.color(swatch))
 
 
-## Steps a label through some palette swatches, ending back on white.
-static func cycle(tween: Tween, label: Label, swatches: Array[int]) -> void:
-	for swatch in swatches:
-		tween.tween_callback(tint.bind(label, swatch))
-		tween.tween_interval(COLOR_TIME)
-	tween.tween_callback(tint.bind(label, Palette.WHITE))
-
-
 ## Makes a label hop and land again in whole pixels, since the SNES couldn't scale its text.
+## In code instead of an animation, since it starts from wherever the label is and is shared by several.
 static func hop(label: Label, height := 8.0) -> void:
 	if label.has_meta("hop"): # still in the air: start over from the ground
 		var old: Tween = label.get_meta("hop")

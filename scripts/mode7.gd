@@ -28,28 +28,26 @@ const SCROLL_WRAP := 128.0 ## The floor pattern (and rail stripes) repeat every 
 @export_range(0.0, 1.0) var camera_follow := 0.5 ## How much the view pans to follow the ship sideways.
 @export var track_half_width := 250.0 ## Distance from the middle of the track to each rail. The ship can't leave the track.
 @export var min_alt := 24.0 ## Lowest the ship and enemies fly above the floor.
-@export var stop_time := 2.5 ## Seconds for the ground to slow to a stop.
 
 var current_mode := false ## True in mode 7. Only flips once the transition ends.
 var target_mode := false ## Mode we're in or heading to.
 var transitioning := false
-var blend := 0.0 ## 0 = top-down, 1 = full mode 7. Tweened during the transition.
+var blend := 0.0 ## 0 = top-down, 1 = full mode 7. Keyed by the transition animations.
 var camera_x := CENTER_X
-var ground_speed := 0.0 ## Floor scroll in pixels per second.
-var full_ground_speed := 0.0 ## Normal scroll speed, taken from the Parallax2D's autoscroll.
-var stop_tween: Tween
+var ground_speed := 0.0 ## Floor scroll in pixels per second, taken from the Parallax2D's autoscroll.
+var ground_power := 1.0 ## Share of ground_speed it scrolls at. Keyed by the "stop_ground" animation.
 
 @onready var background: Parallax2D = $SubViewport/Parallax2D
 @onready var floor_sprite: Sprite2D = $SubViewport/Parallax2D/Sprite2D
 @onready var shadows: Node2D = $Shadows
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
+@onready var ground_animation: AnimationPlayer = $GroundAnimation ## Separate, so it can play during a transition.
 @onready var player: Node2D = get_tree().get_first_node_in_group("player")
 
 
 func _ready() -> void:
 	# Scroll the floor ourselves, so it can ease to a stop.
-	full_ground_speed = background.autoscroll.y
-	ground_speed = full_ground_speed
+	ground_speed = background.autoscroll.y
 	background.autoscroll = Vector2.ZERO
 
 
@@ -68,9 +66,6 @@ func gamemode(mode := false) -> void:
 	transitioning = true
 	target_mode = mode
 	animation_player.play("tomode" if mode else "tobase")
-	create_tween().tween_property(self, "blend", 1.0 if mode else 0.0,
-		animation_player.current_animation_length) \
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await animation_player.animation_finished
 	current_mode = mode
 	transitioning = false
@@ -84,9 +79,7 @@ func mid_transition() -> void:
 
 ## Eases the ground scroll down to a halt.
 func stop_ground() -> void:
-	stop_tween = create_tween()
-	stop_tween.tween_property(self, "ground_speed", 0.0, stop_time) \
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	ground_animation.play("stop_ground")
 
 
 ## New stage: straight back to top-down at full scroll speed. Do this while the screen is black.
@@ -95,12 +88,10 @@ func reset() -> void:
 		await mode_changed
 	animation_player.play("RESET")
 	animation_player.advance(0.0)
-	blend = 0.0
 	current_mode = false
 	target_mode = false
-	if stop_tween:
-		stop_tween.kill()
-	ground_speed = full_ground_speed
+	ground_animation.stop()
+	ground_power = 1.0
 
 
 func set_background(texture: Texture2D) -> void:
@@ -109,7 +100,7 @@ func set_background(texture: Texture2D) -> void:
 
 
 func scroll_floor(delta: float) -> void:
-	background.scroll_offset.y = fmod(background.scroll_offset.y + ground_speed * delta, SCROLL_WRAP)
+	background.scroll_offset.y = fmod(background.scroll_offset.y + ground_speed * ground_power * delta, SCROLL_WRAP)
 	camera_x = CENTER_X + (player.position.x - CENTER_X) * camera_follow * blend
 	# Pan the floor with the camera: at near_y the floor moves 1:1 with the ship's row.
 	var floor_material: ShaderMaterial = material

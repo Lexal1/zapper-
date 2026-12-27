@@ -8,7 +8,6 @@ const ROTATION_SPEED = 1.0 # Adjust for smoother/faster rotation
 @export var shot_speed := 700.0
 @export var fire_rate := 0.25 ## Fastest tapping fires, in seconds between shots.
 @export var invuln_time := 2.0
-@export var intro_time := 1.6 ## Seconds the stage intro takes to fly in from the bottom.
 @export var rotation_step := PI / 16 ## Sprite rotation snap. PSX GPU can rotate freely (0); PI / 8 = strict SNES-style frames.
 @export var bank_angle := deg_to_rad(30) ## Mode 7: how far the ship banks when strafing.
 
@@ -35,6 +34,7 @@ signal hit_taken
 @onready var shoot_sfx: AudioStreamPlayer = $ShootSfx
 @onready var die_sfx: AudioStreamPlayer = $DieSfx
 @onready var type_change_sfx: AudioStreamPlayer = $TypeChangeSfx
+@onready var animation_player: AnimationPlayer = $AnimationPlayer
 @onready var mode7: Mode7 = get_tree().get_first_node_in_group("mode7")
 
 var locked := false
@@ -52,6 +52,17 @@ var held := 0.0 ## Seconds fire has been held.
 var tap_queued := false ## A tap during the cooldown still shoots once it's over.
 var burst := 0 ## Volleys fired in the current special burst.
 var hold_speed := 1.0 ## Eases down to hold_slow while the special fires.
+
+## Keyed by the "fly_in" animation: 1 = waiting below the screen, 0 = home, below 0 = a little past it.
+var intro := 0.0:
+	set(value):
+		intro = value
+		position = Vector2(home.x, lerpf(home.y, get_viewport_rect().size.y + 60.0, value))
+## Keyed by the "change_type" animation: paints the ship solid white.
+var white := false:
+	set(value):
+		white = value
+		sprite.material = Effect.white_material() if value else null
 
 @onready var home := position ## Where each stage starts.
 
@@ -176,11 +187,8 @@ func change_type(type: Bullet.Type) -> void:
 	type_change_sfx.play()
 	burst = 0
 	Effect.spawn(self, Effect.Kind.SQUARE_RING, Effect.COLORS[type])
-	var swap := create_tween().set_loops(4) # palette swap blink
-	swap.tween_callback(sprite.set_material.bind(Effect.white_material()))
-	swap.tween_interval(0.05)
-	swap.tween_callback(sprite.set_material.bind(null))
-	swap.tween_interval(0.05)
+	animation_player.stop(true) # true: a plain stop() rewinds the last animation, which moves the ship back to the start of "fly_in"
+	animation_player.play("change_type") # palette swap blink
 
 
 ## Waits for the next volley, skipping a beat at the end of each burst.
@@ -274,11 +282,9 @@ func reset() -> void:
 ## Stage intro: swoop in from below the screen, a little past home, then settle. Can be awaited.
 func fly_in() -> void:
 	entering = true
-	position = Vector2(home.x, get_viewport_rect().size.y + 60.0)
-	var swoop := create_tween()
-	swoop.tween_property(self, "position", home, intro_time) \
-		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	await swoop.finished
+	animation_player.play("fly_in")
+	animation_player.advance(0.0)
+	await animation_player.animation_finished
 	entering = false
 
 

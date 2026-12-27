@@ -7,10 +7,12 @@ const STAGE_CLEAR := preload("uid://dyd7y2c4ro4cr")
 @export var levels: Array[Level] = [] ## Stages, in order.
 @export var blackout_time := 1.0 ## Seconds of black screen between stages.
 @export var lives := 3
+@export var music_stop_time := 2.5 ## Seconds the music takes to wind down on game over.
 @export var extra_life_score := 65536 ## An extra life every time the master score passes a multiple of this.
 @export var mixed_set_score := 10000 ## Bonus for one of each powerup.
 @export var same_type_score := 1000 ## Bonus for three powerups matching the ship's current type.
 
+const GROUP_KILL_NOTES: Array[int] = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21, 23, 24] ## Semitones the kill sound goes up by with each kill of a bonus group: a major scale. Stays on the last one.
 const SHAKE_RATE := 30.0 ## Shake positions per second.
 const HIT_PAUSE := 0.1 ## Seconds the action nearly freezes when the player is hit.
 const ALARM_BEATS := 2 ## The low health alarm sounds every this many beats of the music.
@@ -23,9 +25,11 @@ var stage_score := 0 ## Points from the current stage. The only part the lives b
 var shown_stage_score := 0 ## What the HUD displays; lags behind stage_score while the tally counts up.
 var extra_lives := 0 ## Extra lives earned from the master score so far.
 var game_over := false
+var can_retry := false ## The game over screen is done, and the retry prompt is up.
 var stage_cleared := false
 var level_index := 0
 var alarm_on := false ## The boss is nearly dead.
+var boss_wrecked := false ## The boss is falling apart, but hasn't blown up yet.
 var alarm_step := -1 ## Which alarm slot of the music we're in.
 var shake := 0.0 ## Seconds of screen shake left.
 var shake_length := 1.0
@@ -37,11 +41,11 @@ var shake_size := 0.0 ## In pixels.
 @onready var tally: Label = $HUD/Tally
 @onready var wave_runner: Node = $WaveRunner
 @onready var blackout: ScreenFade = $Blackout
-
 @onready var music: AudioStreamPlayer = $Music
 @onready var default_music: AudioStream = music.stream ## For levels without their own.
 @onready var explode_sfx: AudioStreamPlayer = $ExplodeSfx
 @onready var kill_sfx: AudioStreamPlayer = $KillSfx
+@onready var group_kill_sfx: AudioStreamPlayer = $GroupKillSfx ## Separate, so its pitch never bends the other kills.
 @onready var type_change_fail_sfx: AudioStreamPlayer = $TypeChangeFailSfx
 @onready var excellent_sfx: AudioStreamPlayer = $ExcellentSfx
 @onready var enemy_shoot_sfx: AudioStreamPlayer = $EnemyShootSfx
@@ -114,8 +118,16 @@ func current_alarm_step() -> int:
 	return floori(time * bpm / 60.0 / ALARM_BEATS)
 
 
+## One of the little explosions on the boss's wreck. Each one cuts off the last one's sound.
+func small_blast() -> void:
+	player.die_sfx.play()
+
+
 ## The boss's wreck went up.
 func big_blast() -> void:
+	boss_wrecked = false
+	player.die_sfx.stop()
+	explode_sfx.play()
 	shake_screen(12.0, 0.7)
 	blackout.flash()
 
@@ -152,13 +164,18 @@ func next_level() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if game_over and event.is_action_pressed("2"):
+	if can_retry and event.is_action_pressed("2"):
 		get_tree().reload_current_scene()
 
 
-## An enemy (not the boss) was shot down.
-func enemy_killed() -> void:
-	kill_sfx.play()
+## An enemy (not the boss) was shot down. In a group with a bonus, each kill sounds higher than the last.
+func enemy_killed(group_kill := 0) -> void:
+	if group_kill == 0:
+		kill_sfx.play()
+		return
+	var note := GROUP_KILL_NOTES[mini(group_kill, GROUP_KILL_NOTES.size()) - 1]
+	group_kill_sfx.pitch_scale = pow(2.0, note / 12.0)
+	group_kill_sfx.play()
 
 
 ## Every enemy of a group with a bonus was shot down.
@@ -249,15 +266,35 @@ func _on_player_hit_taken() -> void:
 	shake_screen(6.0, 0.35)
 	hit_pause()
 	if lives <= 0:
-		game_over = true
-		alarm_on = false
-		player.die()
-		mode7.stop_ground()
-		hud.show_banner("GAME OVER\npress X to retry")
+		run_game_over()
 
 
-## Boss down: cut the music and boom. The stage clear plays once the wave
-## runner finishes (after the final wave's pause_after).
+## The music and ground wind down, the final score counts up, then the retry prompt shows.
+func run_game_over() -> void:
+	game_over = true
+	alarm_on = false
+	player.die()
+	mode7.stop_ground()
+	hud.show_banner("GAME OVER")
+	await wind_down_music()
+	await tally.count_final(banked_score, stage_score)
+	# Shots still in the air can score during the count, so read the total again.
+	tally.show_total(banked_score + stage_score, "FINAL SCORE")
+	await get_tree().create_timer(0.6).timeout
+	hud.show_retry()
+	can_retry = true
+
+
+## Slows the music to a stop, like a record player losing power.
+func wind_down_music() -> void:
+	var slow := create_tween()
+	slow.tween_property(music, "pitch_scale", 0.01, music_stop_time) # can't be 0
+	await slow.finished
+	music.stop()
+
+
+## Boss down: cut the music. The wreck makes the noise (see small_blast and big_blast).
+## The stage clear plays once the wave runner finishes (after the final wave's pause_after).
 func boss_defeated() -> void:
 	if game_over or stage_cleared:
 		return
@@ -266,14 +303,14 @@ func boss_defeated() -> void:
 	alarm_sfx.stop()
 	get_tree().call_group("enemy_bullets", "fizzle")
 	music.stop()
-	explode_sfx.play()
+	boss_wrecked = true
 
 
 ## Stage clear theme while the ship flies off and the ground stops.
 func stage_clear() -> void:
 	stage_cleared = true
-	if explode_sfx.playing:
-		await explode_sfx.finished # let the boom finish first
+	while boss_wrecked or explode_sfx.playing: # let the boom finish first
+		await get_tree().process_frame
 	music.stream = STAGE_CLEAR
 	music.play()
 	player.fly_away()
@@ -313,6 +350,8 @@ func _on_tally_life_counted() -> void:
 
 
 func _on_tally_score_counted(shown: int) -> void:
+	if game_over: # the final score counts up from 0, but the HUD already shows it
+		return
 	shown_stage_score = shown
 	Hud.tint(hud.score_label, tally.swatch)
 	Hud.tint(hud.stage_score_label, tally.swatch)

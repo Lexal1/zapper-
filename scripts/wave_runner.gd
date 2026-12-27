@@ -82,7 +82,7 @@ func play_event(e: SpawnEvent, wave: Wave) -> void:
 			enemy.set("alt", mode7.height_to_alt(spawn.z))
 		enemy.set("revenge_chance", wave.revenge_chance)
 		if enemy is Enemy and enemy.group_bonus > 0:
-			enemy.died.connect(_on_group_enemy_died.bind(enemy.group_bonus, kills, e.count))
+			enemy.died.connect(_on_group_enemy_died.bind(enemy, kills, e.count))
 		if enemy is Enemy and enemy.follows_route:
 			for point in SpawnEvent.smooth(e.route):
 				enemy.route.append(point * get_viewport().get_visible_rect().size)
@@ -90,10 +90,11 @@ func play_event(e: SpawnEvent, wave: Wave) -> void:
 
 
 ## Pays out once every enemy of the event was shot down. Any that get away spoil it.
-func _on_group_enemy_died(bonus: int, kills: Array[int], count: int) -> void:
+func _on_group_enemy_died(enemy: Enemy, kills: Array[int], count: int) -> void:
 	kills[0] += 1
+	enemy.group_kill = kills[0]
 	if kills[0] == count:
-		get_tree().call_group("game", "group_cleared", bonus)
+		get_tree().call_group("game", "group_cleared", enemy.group_bonus)
 
 
 func wait(seconds: float) -> void:

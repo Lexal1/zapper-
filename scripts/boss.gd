@@ -6,8 +6,7 @@ extends Enemy
 @export var hover_y := 90.0 ## Height it stops at.
 @export var sweep_width := 80.0 ## How far it sweeps to each side.
 
-const WRECK_TIME := 1.0 ## Seconds it falls apart for before the big blast.
-const WRECK_BLASTS := 8
+const WRECK := preload("res://scenes/boss_wreck.tscn")
 const WEAK_HP := 0.25 ## Blinks red below this share of its health.
 
 var t := randf() * TAU ## Clock for the sweep and the spiral.
@@ -41,23 +40,8 @@ func _process(delta: float) -> void:
 		sprite.material = Effect.hurt_material()
 
 
-## Leaves a wreck behind that sinks and shudders under a string of explosions, then blows up.
+## Leaves a wreck behind that falls apart, then blows up (see boss_wreck.gd).
 func death_effect() -> void:
-	var wreck: Sprite2D = sprite.duplicate()
-	wreck.material = Effect.hurt_material()
-	wreck.scale = scale
+	var wreck: Node2D = WRECK.instantiate()
 	wreck.position = position
 	get_parent().add_child(wreck)
-	var end := wreck.create_tween()
-	for i in WRECK_BLASTS:
-		end.tween_callback(func():
-			wreck.position += Vector2(4.0 if i % 2 == 0 else -4.0, 2.0)
-			var spot := Vector2(randf_range(-60.0, 60.0), randf_range(-40.0, 40.0))
-			Effect.spawn(wreck, Effect.Kind.EXPLOSION, Color.WHITE, spot))
-		end.tween_interval(WRECK_TIME / WRECK_BLASTS)
-	end.tween_callback(func():
-		Effect.die(wreck, Effect.Kind.BIG_EXPLOSION)
-		Effect.die(wreck, Effect.Kind.BIG_EXPLOSION, Vector2(-44.0, 8.0))
-		Effect.die(wreck, Effect.Kind.BIG_EXPLOSION, Vector2(44.0, -8.0))
-		wreck.get_tree().call_group("game", "big_blast"))
-	end.tween_callback(wreck.queue_free)

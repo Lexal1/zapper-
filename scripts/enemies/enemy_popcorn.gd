@@ -3,7 +3,7 @@ extends Enemy
 ## drawn in the wave builder, or along this scene's Path node (starting from the spawn position,
 ## mirrored on the right half of the screen) if it has none. Popping the whole group scores group_bonus.
 
-const POPPED_FRAME := 9
+const POPPED := preload("res://scenes/popped_kernel.tscn")
 const TUMBLE_SPEED := 7.0 ## Radians per second.
 const MARGIN := 30.0 ## How far past the screen edge it starts and ends.
 
@@ -61,20 +61,6 @@ func direction(from: float, to: float) -> Vector2:
 ## Leaves a popped piece behind that hops up, drops and blinks out.
 func death_effect() -> void:
 	Effect.spawn(self, Effect.Kind.BALL)
-	var popped: Sprite2D = sprite.duplicate()
-	popped.frame = POPPED_FRAME
-	popped.rotation = 0.0
-	popped.scale = scale
+	var popped: Node2D = POPPED.instantiate() # plays its animation, then frees itself
 	popped.position = position
 	get_parent().add_child(popped)
-	var hop := popped.create_tween()
-	hop.tween_property(popped, "position:y", position.y - 24.0, 0.15) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	hop.tween_property(popped, "position:y", position.y + 16.0, 0.25) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	for i in 3:
-		hop.tween_callback(popped.hide)
-		hop.tween_interval(0.05)
-		hop.tween_callback(popped.show)
-		hop.tween_interval(0.05)
-	hop.tween_callback(popped.queue_free)
