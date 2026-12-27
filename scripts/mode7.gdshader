@@ -36,8 +36,6 @@ void fragment() {
 	pos.xy = pos.xy / pos.w;
 	// Apply transformation to position
 	float w = pos.w;
-	pos.z = 0.0;
-	pos.w = 1.0;
 	// Apply depth to position
 	pos.xy = TRANSFORM_X * pos.x + TRANSFORM_Y * pos.y + TRANSFORM_ORIGIN;
 	// divide position by w coordinate; this applies perspective

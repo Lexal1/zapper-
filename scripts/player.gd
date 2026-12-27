@@ -37,7 +37,6 @@ signal hit_taken
 @onready var type_change_sfx: AudioStreamPlayer = $TypeChangeSfx
 @onready var mode7: Mode7 = get_tree().get_first_node_in_group("mode7")
 
-var current_rotation_velocity: float = 0.0
 var locked := false
 var shot_cooldown := 0.0
 var invuln := 0.0

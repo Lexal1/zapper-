@@ -9,7 +9,6 @@ extends Enemy
 const WRECK_TIME := 1.0 ## Seconds it falls apart for before the big blast.
 const WRECK_BLASTS := 8
 const WEAK_HP := 0.25 ## Blinks red below this share of its health.
-const WEAK_TINT := Color("ff7868")
 
 var t := randf() * TAU ## Clock for the sweep and the spiral.
 var max_hp := 0.0
@@ -38,13 +37,14 @@ func _process(delta: float) -> void:
 	if weak and not alarmed:
 		alarmed = true
 		get_tree().call_group("game", "boss_weak")
-	sprite.self_modulate = WEAK_TINT if weak and int(age * 6.0) % 2 == 0 else Color.WHITE
+	if weak and flash <= 0.0 and int(age * 6.0) % 2 == 0: # Enemy clears it again every frame
+		sprite.material = Effect.hurt_material()
 
 
 ## Leaves a wreck behind that sinks and shudders under a string of explosions, then blows up.
 func death_effect() -> void:
 	var wreck: Sprite2D = sprite.duplicate()
-	wreck.self_modulate = WEAK_TINT
+	wreck.material = Effect.hurt_material()
 	wreck.scale = scale
 	wreck.position = position
 	get_parent().add_child(wreck)

@@ -193,6 +193,8 @@ shader_parameter/scanlines = 0.0
 texture_filter = 1
 script = ExtResource("1_7jktm")
 levels = Array[ExtResource("21_level_script")]([ExtResource("7_level"), ExtResource("4_x5p1p")])
+lives = 4
+extra_life_score = 65537
 
 [node name="Music" type="AudioStreamPlayer" parent="." unique_id=1860715979]
 stream = ExtResource("2_ryrav")
@@ -215,7 +217,7 @@ volume_db = 3.0
 [node name="ExtraLifeSfx" type="AudioStreamPlayer" parent="." unique_id=542673332]
 stream = ExtResource("15_extra_life")
 
-[node name="AlarmSfx" type="AudioStreamPlayer" parent="."]
+[node name="AlarmSfx" type="AudioStreamPlayer" parent="." unique_id=306902949]
 stream = ExtResource("24_alarm")
 volume_db = -3.0
 
@@ -288,15 +290,30 @@ script = ExtResource("18_hud")
 [node name="Score" type="Label" parent="HUD" unique_id=92040039]
 offset_left = 10.0
 offset_top = 6.0
-theme_override_colors/font_outline_color = Color(0.0627, 0.0627, 0.1882, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 20
 text = "SCORE 0"
 
+[node name="StageScore" type="Label" parent="HUD" unique_id=731904562]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -73.5
+offset_right = 73.5
+offset_bottom = 28.0
+grow_horizontal = 2
+size_flags_horizontal = 4
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "0"
+horizontal_alignment = 1
+
 [node name="Lives" type="Label" parent="HUD" unique_id=1377672078]
 offset_left = 10.0
 offset_top = 30.0
-theme_override_colors/font_outline_color = Color(0.0627, 0.0627, 0.1882, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 20
 text = "LIVES 3"
@@ -334,7 +351,7 @@ texture = SubResource("AtlasTexture_slot3")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="PickupSfx" type="AudioStreamPlayer" parent="HUD"]
+[node name="PickupSfx" type="AudioStreamPlayer" parent="HUD" unique_id=959046408]
 stream = ExtResource("25_pickup")
 
 [node name="Banner" type="Label" parent="HUD" unique_id=1898332332]
@@ -348,7 +365,7 @@ offset_left = -200.0
 offset_top = -40.0
 offset_right = 200.0
 offset_bottom = 40.0
-theme_override_colors/font_outline_color = Color(0.0627, 0.0627, 0.1882, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 32
 text = "WAVE 1"
@@ -366,7 +383,7 @@ offset_left = -200.0
 offset_top = 30.0
 offset_right = 200.0
 offset_bottom = 70.0
-theme_override_colors/font_outline_color = Color(0.0627, 0.0627, 0.1882, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 28
 text = "0"

@@ -36,18 +36,20 @@ const RING_SPRITES := 8
 const BIG_BLASTS := 7 ## Blasts in a big explosion.
 const BIG_SCATTER := 18.0 ## How far from the middle they go off, in sprite pixels.
 
-## Tints for the white sprites, by bullet type.
-const COLORS := {
-	Bullet.Type.RED: Color("f83858"),
-	Bullet.Type.BLUE: Color("40c8f8"),
-	Bullet.Type.YELLOW: Color("f8d830"),
-	Bullet.Type.GREEN: Color("58d838"),
-	Bullet.Type.PURPLE: Color("b858f8"),
-	Bullet.Type.ORANGE: Color("f88828"),
-	Bullet.Type.WHITE: Color("f8f8f8"),
+## Tints for the white sprites, by bullet type. The blasts are drawn as they are on the sheet.
+static var COLORS := {
+	Bullet.Type.RED: Palette.color(Palette.CRIMSON),
+	Bullet.Type.BLUE: Palette.color(Palette.CYAN),
+	Bullet.Type.YELLOW: Palette.color(Palette.YELLOW),
+	Bullet.Type.GREEN: Palette.color(Palette.LIME),
+	Bullet.Type.PURPLE: Palette.color(Palette.LILAC),
+	Bullet.Type.ORANGE: Palette.color(Palette.ORANGE),
+	Bullet.Type.WHITE: Palette.color(Palette.WHITE),
 }
 
 static var _white: ShaderMaterial
+static var _hurt: ShaderMaterial
+static var _snap: ShaderMaterial
 
 var kind := Kind.SPARK
 var color := Color.WHITE
@@ -87,11 +89,35 @@ static func white_material() -> ShaderMaterial:
 	if _white == null:
 		_white = ShaderMaterial.new()
 		_white.shader = preload("res://scripts/white_flash.gdshader")
+		_white.set_shader_parameter("flash_color", Palette.color(Palette.WHITE))
 	return _white
+
+
+## Tints a sprite red using only palette colours. Set material back to null to undo.
+static func hurt_material() -> ShaderMaterial:
+	if _hurt == null:
+		_hurt = tint_material(Palette.color(Palette.PINK))
+	return _hurt
+
+
+## Keeps tinted sprites on the palette, including their gray pixels.
+static func snap_material() -> ShaderMaterial:
+	if _snap == null:
+		_snap = tint_material(Color.WHITE)
+	return _snap
+
+
+static func tint_material(tint: Color) -> ShaderMaterial:
+	var made := ShaderMaterial.new()
+	made.shader = preload("res://scripts/palette_tint.gdshader")
+	made.set_shader_parameter("palette", Palette.TEXTURE)
+	made.set_shader_parameter("tint", tint)
+	return made
 
 
 func _ready() -> void:
 	z_index = Z
+	material = snap_material()
 	match kind:
 		Kind.EXPLOSION:
 			blasts = [Vector3.ZERO]

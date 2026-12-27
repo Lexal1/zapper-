@@ -14,7 +14,7 @@ const BOTTOM := 22.0 ## Space under the "start" line.
 const GRAB := 13.0 ## How close a click has to be to an enemy.
 const SNAP_X := 0.05
 const SNAP_TIME := 0.25
-const COLORS: Array[Color] = [Color("60e0ff"), Color("ffe040"), Color("ff9030"), Color("80ff80"), Color("ff80c0")]
+const COLORS: Array[int] = [Palette.CYAN, Palette.YELLOW, Palette.ORANGE, Palette.LIME, Palette.MAGENTA]
 
 var catalog := {} ## Scene path -> {scene, name, icon, mode7}. Set by the builder.
 var brush: PackedScene ## Enemy placed by clicking an empty spot.
@@ -30,6 +30,7 @@ var press_position := Vector2.ZERO
 var grab_offset := Vector2.ZERO
 var dragging := false
 var placed := false ## The held group was just created by this click.
+var floor_mesh := mesh(Palette.NAVY) ## Darkens the floor so enemies stand out.
 
 
 func show_wave(new_wave: Wave, index: int) -> void:
@@ -296,12 +297,12 @@ func wheel(direction: float, zoom: bool) -> void:
 
 func _draw() -> void:
 	var area := Rect2(Vector2.ZERO, size)
-	draw_rect(area, Color("101030"))
+	draw_rect(area, Palette.color(Palette.NAVY))
 	if wave and route_view():
 		draw_route()
 		return
 	if floor_texture:
-		draw_texture_rect(floor_texture, area, true, Color(1, 1, 1, 0.25))
+		draw_floor(area)
 	draw_grid()
 	if wave == null:
 		return
@@ -311,17 +312,30 @@ func _draw() -> void:
 	if selected_index >= 0 and selected_index < wave.events.size():
 		draw_group(selected_index)
 	elif wave.events.is_empty():
-		text(Vector2(0, size.y / 2.0), "Pick an enemy above,\nthen click here to place it", Color.WHITE, size.x)
+		text(Vector2(0, size.y / 2.0), "Pick an enemy above,\nthen click here to place it", Palette.color(Palette.WHITE), size.x)
+
+
+## A see-through mesh that darkens what's under it without mixing any new colours.
+static func mesh(swatch: int) -> ImageTexture:
+	var image := Image.create_empty(2, 2, false, Image.FORMAT_RGBA8)
+	image.fill(Palette.color(swatch))
+	image.set_pixel(0, 0, Color.TRANSPARENT)
+	return ImageTexture.create_from_image(image)
+
+
+func draw_floor(area: Rect2) -> void:
+	draw_texture_rect(floor_texture, area, true)
+	draw_texture_rect(floor_mesh, area, true)
 
 
 func draw_route() -> void:
 	var e := selected_group()
-	var color := COLORS[selected_index % COLORS.size()]
+	var color := Palette.color(COLORS[selected_index % COLORS.size()])
 	if floor_texture:
-		draw_texture_rect(floor_texture, screen_rect(), true, Color(1, 1, 1, 0.35))
-	draw_rect(screen_rect(), Color("ffe040"), false, 1.0)
-	text(Vector2(0, 14), "GAME SCREEN: where this group flies", Color("ffe040"), size.x)
-	text(Vector2(0, size.y - 8), "Click empty space to go back", Color.WHITE, size.x)
+		draw_floor(screen_rect())
+	draw_rect(screen_rect(), Palette.color(Palette.YELLOW), false, 1.0)
+	text(Vector2(0, 14), "GAME SCREEN: where this group flies", Palette.color(Palette.YELLOW), size.x)
+	text(Vector2(0, size.y - 8), "Click empty space to go back", Palette.color(Palette.WHITE), size.x)
 	var line := PackedVector2Array()
 	for point in SpawnEvent.smooth(e.route):
 		line.append(route_to_canvas(point))
@@ -333,38 +347,39 @@ func draw_route() -> void:
 				draw_line(line[i], line[i] + way.rotated(turn) * 9.0, color, 2.0)
 	for i in e.route.size():
 		draw_diamond(route_to_canvas(e.route[i]).round())
-	text(line[0] + Vector2(10, -6), "START", Color.WHITE)
+	text(line[0] + Vector2(10, -6), "START", Palette.color(Palette.WHITE))
 
 
 func draw_diamond(at: Vector2) -> void:
 	for radius in [7, 5]:
 		draw_colored_polygon(PackedVector2Array([at + Vector2(0, -radius), at + Vector2(radius, 0),
-			at + Vector2(0, radius), at + Vector2(-radius, 0)]), Color("101030") if radius == 7 else Color.WHITE)
+			at + Vector2(0, radius), at + Vector2(-radius, 0)]), Palette.color(Palette.BLACK if radius == 7 else Palette.WHITE))
 
 
+## Drawn as thin boxes, because one pixel lines can fall between pixels and vanish.
 func draw_grid() -> void:
 	for i in range(1, 10):
-		var x := size.x * i / 10.0
-		draw_line(Vector2(x, 0), Vector2(x, size.y), Color(1, 1, 1, 0.25 if i == 5 else 0.07))
+		var x := roundf(size.x * i / 10.0)
+		draw_rect(Rect2(x, 0, 1, size.y), Palette.color(Palette.VIOLET if i == 5 else Palette.INDIGO))
 	var every := 1 if pixels_per_second >= 20.0 else 5
 	var second := ceili(scroll)
 	while true:
-		var y := to_canvas(Vector2(0, second)).y
+		var y := roundf(to_canvas(Vector2(0, second)).y)
 		if y < 0.0:
 			break
 		if second == 0:
-			draw_line(Vector2(0, y), Vector2(size.x, y), Color("ffe040"))
-			text(Vector2(3, y + 14), "WAVE START", Color("ffe040"))
+			draw_rect(Rect2(0, y, size.x, 1), Palette.color(Palette.YELLOW))
+			text(Vector2(3, y + 14), "WAVE START", Palette.color(Palette.YELLOW))
 		elif second % every == 0:
-			draw_line(Vector2(0, y), Vector2(size.x, y), Color(1, 1, 1, 0.15))
-			text(Vector2(3, y - 2), "%ds" % second, Color(1, 1, 1, 0.6))
+			draw_rect(Rect2(0, y, size.x, 1), Palette.color(Palette.INDIGO))
+			text(Vector2(3, y - 2), "%ds" % second, Palette.color(Palette.SILVER))
 		second += 1
 
 
 func draw_group(index: int) -> void:
 	var e := wave.events[index]
 	var is_selected := index == selected_index
-	var color := COLORS[index % COLORS.size()]
+	var color := Palette.color(COLORS[index % COLORS.size()])
 	var bad := wrong_view(e)
 	var spawns := e.spawns()
 	var line := PackedVector2Array()
@@ -375,7 +390,7 @@ func draw_group(index: int) -> void:
 		for point in e.curve():
 			line.append(to_canvas(Vector2(e.x, e.delay) + point))
 	if line.size() > 1:
-		draw_polyline(line, Color(color, 1.0 if is_selected else 0.45), 1.0)
+		draw_polyline(line, color, 2.0 if is_selected else 1.0)
 	for k in spawns.size():
 		var at := to_canvas(Vector2(spawns[k].x, spawns[k].y)).round()
 		var icon: Texture2D
@@ -385,11 +400,11 @@ func draw_group(index: int) -> void:
 			var fit := minf(1.0, 32.0 / maxf(icon.get_width(), icon.get_height()))
 			var icon_size := icon.get_size() * fit
 			draw_texture_rect(icon, Rect2(at - icon_size / 2.0, icon_size), false,
-				Color(1, 0.3, 0.3, 0.6) if bad else Color.WHITE)
+				Palette.color(Palette.SCARLET) if bad else Palette.color(Palette.WHITE))
 		else:
 			draw_circle(at, 7.0, color)
 		if bad:
-			text(at + Vector2(-2, 4), "!", Color.WHITE)
+			text(at + Vector2(-2, 4), "!", Palette.color(Palette.WHITE))
 		if is_selected:
 			draw_rect(Rect2(at - Vector2(13, 13), Vector2(26, 26)), color, false, 2.0 if k == 0 else 1.0)
 			if wave.mode7:
@@ -403,5 +418,5 @@ func text(at: Vector2, words: String, color: Color, width := -1.0) -> void:
 	var font := get_theme_default_font()
 	var font_size := get_theme_default_font_size()
 	var align := HORIZONTAL_ALIGNMENT_LEFT if width < 0.0 else HORIZONTAL_ALIGNMENT_CENTER
-	draw_multiline_string_outline(font, at, words, align, width, font_size, -1, 4, Color("101030"))
+	draw_multiline_string_outline(font, at, words, align, width, font_size, -1, 4, Palette.color(Palette.BLACK))
 	draw_multiline_string(font, at, words, align, width, font_size, -1, color)

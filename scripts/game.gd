@@ -7,7 +7,7 @@ const STAGE_CLEAR := preload("uid://dyd7y2c4ro4cr")
 @export var levels: Array[Level] = [] ## Stages, in order.
 @export var blackout_time := 1.0 ## Seconds of black screen between stages.
 @export var lives := 3
-@export var extra_life_score := 65536 ## An extra life every time the score passes a multiple of this.
+@export var extra_life_score := 65536 ## An extra life every time the master score passes a multiple of this.
 @export var mixed_set_score := 10000 ## Bonus for one of each powerup.
 @export var same_type_score := 1000 ## Bonus for three powerups matching the ship's current type.
 
@@ -18,9 +18,10 @@ const ALARM_GAP := 0.25 ## Least seconds between alarms, so the music looping ca
 const DEFAULT_BPM := 160.0 ## For music with no BPM in its import settings.
 const MP3_DELAY := 0.03 ## MP3s start with a sliver of silence, so their beats land this much later.
 
-var score := 0
-var shown_score := 0 ## What the HUD displays; lags behind score while the tally counts up.
-var extra_lives := 0 ## Extra lives earned from score so far.
+var banked_score := 0 ## Final scores of the earlier stages added up. The master score is this plus the stage score.
+var stage_score := 0 ## Points from the current stage. The only part the lives bonus multiplies.
+var shown_stage_score := 0 ## What the HUD displays; lags behind stage_score while the tally counts up.
+var extra_lives := 0 ## Extra lives earned from the master score so far.
 var game_over := false
 var stage_cleared := false
 var level_index := 0
@@ -136,6 +137,7 @@ func start_level() -> void:
 func next_level() -> void:
 	level_index += 1
 	await blackout.fade_out()
+	bank_stage_score()
 	music.stop()
 	hud.banner.hide()
 	tally.hide()
@@ -175,13 +177,21 @@ func enemy_shot() -> void:
 
 
 func add_score(points: int) -> void:
-	score += points
-	shown_score += points
+	stage_score += points
+	shown_stage_score += points
 	update_hud()
-	award_extra_lives(shown_score)
+	award_extra_lives(banked_score + shown_stage_score)
 
 
-## Hands out any extra lives earned by reaching this score.
+## Moves the finished stage's score into the master score, so the next stage starts from 0.
+func bank_stage_score() -> void:
+	banked_score += stage_score
+	stage_score = 0
+	shown_stage_score = 0
+	update_hud()
+
+
+## Hands out any extra lives earned by reaching this master score.
 func award_extra_lives(reached: int) -> void:
 	var earned := reached / extra_life_score - extra_lives
 	if earned <= 0 or game_over:
@@ -196,7 +206,8 @@ func award_extra_lives(reached: int) -> void:
 
 
 func update_hud() -> void:
-	hud.show_score(shown_score)
+	hud.show_score(banked_score + shown_stage_score)
+	hud.show_stage_score(shown_stage_score)
 	hud.show_lives(lives)
 
 
@@ -224,6 +235,7 @@ func score_same_type() -> void:
 	if not stage_cleared: # don't cover up the stage clear banner
 		hud.show_banner("+%d" % same_type_score, 0.8)
 	Hud.hop(hud.score_label)
+	Hud.hop(hud.stage_score_label)
 	add_score(same_type_score)
 
 
@@ -276,22 +288,23 @@ func stage_clear() -> void:
 	next_level()
 
 
-## Multiplies the score by the lives left. Skipped with a single life left.
+## Multiplies the stage score by the lives left. Skipped with a single life left.
 func tally_lives() -> void:
 	if lives <= 1:
 		return
 	await get_tree().create_timer(2.5).timeout
-	var base := score
+	var base := stage_score
 	var multiplier := lives # extra lives earned during the tally don't count
-	score = base * multiplier
+	stage_score = base * multiplier
 	await tally.count_up(base, multiplier)
 	# Land on the real score, including anything scored during the count.
-	shown_score = score
+	shown_stage_score = stage_score
 	update_hud()
-	award_extra_lives(score)
-	tally.show_total(score)
-	hud.score_label.modulate = Color.WHITE
-	Hud.hop(hud.score_label)
+	award_extra_lives(banked_score + stage_score)
+	tally.show_total(stage_score)
+	for label: Label in [hud.score_label, hud.stage_score_label]:
+		Hud.tint(label, Palette.WHITE)
+		Hud.hop(label)
 	excellent_sfx.play()
 
 
@@ -300,10 +313,11 @@ func _on_tally_life_counted() -> void:
 
 
 func _on_tally_score_counted(shown: int) -> void:
-	shown_score = shown
-	hud.score_label.modulate = tally.modulate
+	shown_stage_score = shown
+	Hud.tint(hud.score_label, tally.swatch)
+	Hud.tint(hud.stage_score_label, tally.swatch)
 	update_hud()
-	award_extra_lives(shown_score)
+	award_extra_lives(banked_score + shown_stage_score)
 
 
 func _on_wave_runner_wave_started(number: int, final: bool) -> void:

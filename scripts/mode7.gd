@@ -181,12 +181,9 @@ func place_visuals(node: Node2D) -> void:
 	var alt = node.get("alt")
 	var p := project(node.global_position, alt if alt != null else 0.0)
 	var offset := (Vector2(p.x, p.y) - node.global_position) / node.global_scale
-	for visual_name in ["Sprite2D", "Hitbox"]:
-		var visual = node.get_node_or_null(visual_name)
-		if visual == null:
-			continue
-		if not visual.has_meta("base_scale"):
-			visual.set_meta("base_scale", visual.scale)
-			visual.set_meta("base_position", visual.position)
-		visual.scale = visual.get_meta("base_scale") * p.z
-		visual.position = visual.get_meta("base_position") * p.z + offset
+	var visual: Sprite2D = node.get_node("Sprite2D")
+	if not visual.has_meta("base_scale"):
+		visual.set_meta("base_scale", visual.scale)
+		visual.set_meta("base_position", visual.position)
+	visual.scale = visual.get_meta("base_scale") * p.z
+	visual.position = visual.get_meta("base_position") * p.z + offset

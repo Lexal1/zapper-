@@ -5,11 +5,12 @@
 
 [node name="EnemyRed" unique_id=630635163 instance=ExtResource("1_base")]
 script = ExtResource("2_script")
+hover_y = 100.0
+sweep_width = 130.0
 points = 150
 speed = 150.0
 stay_time = 16.0
-sweep_width = 130.0
-hover_y = 100.0
+bullet_type = 0
 fire_rate = 2.0
 bullet_speed = 160.0
 bullet_count = 2

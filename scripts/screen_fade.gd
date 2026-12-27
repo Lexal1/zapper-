@@ -15,6 +15,10 @@ var tween: Tween
 @onready var screen: ShaderMaterial = ($Black as ColorRect).material
 
 
+func _ready() -> void:
+	screen.set_shader_parameter("palette", Palette.TEXTURE)
+
+
 ## Can be awaited. Leaves the screen black until fade_in.
 func fade_out() -> void:
 	await run(set_fade, 1.0, 0.0, fade_time)

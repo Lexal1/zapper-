@@ -1,23 +1,28 @@
 class_name Hud
 extends CanvasLayer
-## Score, lives and the big centre banner. The powerup slots and the end of level
+## Master score, stage score, lives and the big centre banner. The powerup slots and the end of level
 ## tally have their own scripts.
 
 const LETTER_TIME := 0.025 ## Seconds per letter as banners type out.
 const COLOR_TIME := 0.08
 const HOP_STEP := 0.04
-const BANNER_COLORS: Array[Color] = [Color("ffe040"), Color.WHITE, Color("ff9030"), Color.WHITE, Color("60e0ff")]
-const HURT_COLORS: Array[Color] = [Color("ff4050"), Color.WHITE, Color("ff4050"), Color.WHITE, Color("ff4050")]
+const BANNER_COLORS: Array[int] = [Palette.YELLOW, Palette.WHITE, Palette.ORANGE, Palette.WHITE, Palette.CYAN]
+const HURT_COLORS: Array[int] = [Palette.SCARLET, Palette.WHITE, Palette.SCARLET, Palette.WHITE, Palette.SCARLET]
 
 var banner_tween: Tween
 
-@onready var score_label: Label = $Score
+@onready var score_label: Label = $Score ## The master score, over all stages.
+@onready var stage_score_label: Label = $StageScore
 @onready var lives_label: Label = $Lives
 @onready var banner: Label = $Banner
 
 
 func show_score(score: int) -> void:
 	score_label.text = "SCORE %d" % score
+
+
+func show_stage_score(score: int) -> void:
+	stage_score_label.text = str(score)
 
 
 func show_lives(lives: int) -> void:
@@ -47,12 +52,17 @@ func show_life_lost() -> void:
 	cycle(lives_label.create_tween(), lives_label, HURT_COLORS)
 
 
-## Steps a label through some colours, ending back on white.
-static func cycle(tween: Tween, label: Label, colors: Array[Color]) -> void:
-	for color in colors:
-		tween.tween_callback(label.set_modulate.bind(color))
+## Colours a label's letters but not their outline, so both stay on the palette.
+static func tint(label: Label, swatch: int) -> void:
+	label.add_theme_color_override("font_color", Palette.color(swatch))
+
+
+## Steps a label through some palette swatches, ending back on white.
+static func cycle(tween: Tween, label: Label, swatches: Array[int]) -> void:
+	for swatch in swatches:
+		tween.tween_callback(tint.bind(label, swatch))
 		tween.tween_interval(COLOR_TIME)
-	tween.tween_callback(label.set_modulate.bind(Color.WHITE))
+	tween.tween_callback(tint.bind(label, Palette.WHITE))
 
 
 ## Makes a label hop and land again in whole pixels, since the SNES couldn't scale its text.

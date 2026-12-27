@@ -29,7 +29,6 @@ var refreshing := false ## Filling in the controls, so ignore their signals.
 var after_confirm := Callable()
 var game: Node ## The running playtest, if any.
 var testing_wave := false ## The playtest is one wave, not the whole stage.
-var window_settings := {}
 
 ## Controls that edit a property directly.
 @onready var stage_fields := {"background": %Floor, "music": %Music, "intro": %Intro, "loop": %Loop}
@@ -42,7 +41,9 @@ var window_settings := {}
 
 func _ready() -> void:
 	get_tree().auto_accept_quit = false # ask about unsaved changes first
-	use_editor_window()
+	size_window()
+	for window in [%Confirm, %Open.get_popup(), %Floor.get_popup(), %Music.get_popup(), %Enemy.get_popup()]:
+		window.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST # windows blur by default
 	find_enemies()
 	fill_options(%Floor, "(keep previous)", find_assets("res://assets/", ["png"]).filter(
 		func(texture): return texture is Texture2D and texture.get_size() == FLOOR_SIZE))
@@ -87,22 +88,15 @@ func _ready() -> void:
 
 #region Window
 
-## Crisp text for editing. The game's own pixel scaling comes back for playtests.
-func use_editor_window() -> void:
+## Room to work: double size, if the screen has space for it.
+func size_window() -> void:
+	if Engine.is_embedded_in_editor() or DisplayServer.get_name() == "headless":
+		return
 	var window := get_window()
-	window_settings = {"content_scale_mode": window.content_scale_mode,
-		"content_scale_stretch": window.content_scale_stretch}
-	if not Engine.is_embedded_in_editor() and DisplayServer.get_name() != "headless":
-		var screen := DisplayServer.screen_get_usable_rect(window.current_screen)
-		if screen.size.x >= 1280 and screen.size.y >= 1000:
-			window.size = Vector2i(1280, 960)
-			window.position = screen.position + (screen.size - window.size) / 2
-	set_editor_scaling()
-
-
-func set_editor_scaling() -> void:
-	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
-	get_window().content_scale_stretch = Window.CONTENT_SCALE_STRETCH_FRACTIONAL
+	var screen := DisplayServer.screen_get_usable_rect(window.current_screen)
+	if screen.size.x >= 1280 and screen.size.y >= 1000:
+		window.size = Vector2i(1280, 960)
+		window.position = screen.position + (screen.size - window.size) / 2
 
 
 func _notification(what: int) -> void:
@@ -331,7 +325,7 @@ func confirm(question: String, action: Callable) -> void:
 
 func say(message: String, bad := false) -> void:
 	%Status.text = message
-	%Status.modulate = Color("ff8080") if bad else Color.WHITE
+	%Status.add_theme_color_override("font_color", Palette.color(Palette.SCARLET if bad else Palette.WHITE))
 
 #endregion
 #region Editing
@@ -647,8 +641,6 @@ func start_test(only_wave: bool) -> void:
 	testing_wave = only_wave
 	hide()
 	%TestLayer.show()
-	for setting in window_settings:
-		get_window().set(setting, window_settings[setting])
 	game = GAME.instantiate()
 	game.levels.assign([stage])
 	get_tree().root.add_child(game)
@@ -660,7 +652,6 @@ func start_test(only_wave: bool) -> void:
 func stop_test() -> void:
 	close_game()
 	%TestLayer.hide()
-	set_editor_scaling()
 	show()
 
 

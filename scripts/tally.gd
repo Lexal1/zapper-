@@ -1,5 +1,5 @@
 extends Label
-## End of level tally: multiplies the score by the lives left. The multiplier ticks
+## End of level tally: multiplies the stage score by the lives left. The multiplier ticks
 ## up one life at a time, then the score races up to the new total.
 
 signal life_counted
@@ -8,9 +8,10 @@ signal score_counted(shown: int)
 @export var count_time := 1.25 ## Seconds the score takes to count up to its multiplied total.
 
 const TICK := 0.06 ## Seconds between blips (and colour flashes) while counting.
-const COLORS: Array[Color] = [Color.WHITE, Color("ffe040"), Color("ff9030"), Color("60e0ff")]
+const COLORS: Array[int] = [Palette.WHITE, Palette.YELLOW, Palette.ORANGE, Palette.CYAN]
 
 var last_tick := -1
+var swatch := Palette.WHITE ## Its current colour. The HUD scores flash along with it.
 
 @onready var blip_sfx: AudioStreamPlayer = $BlipSfx
 
@@ -36,8 +37,8 @@ func count_up(base: int, multiplier: int) -> void:
 
 
 func show_total(total: int) -> void:
-	text = "TOTAL %d" % total
-	modulate = COLORS[1]
+	text = "STAGE TOTAL %d" % total
+	set_swatch(COLORS[1])
 	Hud.hop(self, 12.0)
 
 
@@ -48,9 +49,14 @@ func show_count(progress: float, from: int, to: int) -> void:
 	var tick := int(progress * count_time / TICK)
 	if tick != last_tick:
 		last_tick = tick
-		modulate = COLORS[tick % COLORS.size()]
+		set_swatch(COLORS[tick % COLORS.size()])
 		play_blip(1.0 + progress)
 	score_counted.emit(shown)
+
+
+func set_swatch(value: int) -> void:
+	swatch = value
+	Hud.tint(self, swatch)
 
 
 func play_blip(pitch: float) -> void:

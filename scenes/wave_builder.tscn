@@ -3,107 +3,12 @@
 [ext_resource type="Script" uid="uid://jfevciggrefr" path="res://scripts/wave_builder.gd" id="1_builder"]
 [ext_resource type="Script" uid="uid://cccimgxtkivr2" path="res://scripts/wave_canvas.gd" id="2_canvas"]
 
-[sub_resource type="StyleBoxFlat" id="disabled"]
-content_margin_left = 5.0
-content_margin_top = 2.0
-content_margin_right = 5.0
-content_margin_bottom = 2.0
-bg_color = Color(0.11, 0.13, 0.3, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.22, 0.25, 0.45, 1)
-
-[sub_resource type="StyleBoxFlat" id="hover"]
-content_margin_left = 5.0
-content_margin_top = 2.0
-content_margin_right = 5.0
-content_margin_bottom = 2.0
-bg_color = Color(0.25, 0.3, 0.62, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.7, 0.76, 1, 1)
-
-[sub_resource type="StyleBoxFlat" id="normal"]
-content_margin_left = 5.0
-content_margin_top = 2.0
-content_margin_right = 5.0
-content_margin_bottom = 2.0
-bg_color = Color(0.17, 0.2, 0.47, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.4, 0.46, 0.78, 1)
-
-[sub_resource type="StyleBoxFlat" id="pressed"]
-content_margin_left = 5.0
-content_margin_top = 2.0
-content_margin_right = 5.0
-content_margin_bottom = 2.0
-bg_color = Color(0.75, 0.45, 0.1, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1, 0.88, 0.25, 1)
-
-[sub_resource type="StyleBoxEmpty" id="empty"]
-
-[sub_resource type="StyleBoxFlat" id="field"]
-content_margin_left = 5.0
-content_margin_top = 2.0
-content_margin_right = 5.0
-content_margin_bottom = 2.0
-bg_color = Color(0.04, 0.05, 0.16, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.4, 0.46, 0.78, 1)
-
-[sub_resource type="StyleBoxFlat" id="panel"]
-content_margin_left = 7.0
-content_margin_top = 4.0
-content_margin_right = 7.0
-content_margin_bottom = 4.0
-bg_color = Color(0.09, 0.11, 0.3, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.55, 0.62, 0.9, 1)
-
 [sub_resource type="Theme" id="theme"]
 default_font_size = 11
-Button/styles/disabled = SubResource("disabled")
-Button/styles/hover = SubResource("hover")
-Button/styles/normal = SubResource("normal")
-Button/styles/pressed = SubResource("pressed")
-CheckBox/styles/disabled = SubResource("empty")
-CheckBox/styles/hover = SubResource("empty")
-CheckBox/styles/hover_pressed = SubResource("empty")
-CheckBox/styles/normal = SubResource("empty")
-CheckBox/styles/pressed = SubResource("empty")
 GridContainer/constants/h_separation = 4
 GridContainer/constants/v_separation = 2
 HBoxContainer/constants/separation = 4
-ItemList/styles/panel = SubResource("field")
 LineEdit/constants/minimum_character_width = 3
-LineEdit/styles/normal = SubResource("field")
-LineEdit/styles/read_only = SubResource("disabled")
-MenuButton/styles/disabled = SubResource("disabled")
-MenuButton/styles/hover = SubResource("hover")
-MenuButton/styles/normal = SubResource("normal")
-MenuButton/styles/pressed = SubResource("pressed")
-OptionButton/styles/disabled = SubResource("disabled")
-OptionButton/styles/hover = SubResource("hover")
-OptionButton/styles/normal = SubResource("normal")
-OptionButton/styles/pressed = SubResource("pressed")
-PanelContainer/styles/panel = SubResource("panel")
 VBoxContainer/constants/separation = 4
 
 [node name="WaveBuilder" type="Control" unique_id=1110285147]
@@ -116,14 +21,13 @@ grow_vertical = 2
 theme = SubResource("theme")
 script = ExtResource("1_builder")
 
-[node name="Background" type="ColorRect" parent="." unique_id=1892830287]
+[node name="Background" type="Panel" parent="." unique_id=1892830287]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.04, 0.05, 0.16, 1)
 
 [node name="Layout" type="VBoxContainer" parent="." unique_id=1346440862]
 layout_mode = 1
@@ -205,7 +109,6 @@ layout_mode = 2
 [node name="WavesTitle" type="Label" parent="Layout/Columns/Left/Rows" unique_id=420859817]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.88, 0.25, 1)
 text = "WAVES"
 
 [node name="WaveList" type="ItemList" parent="Layout/Columns/Left/Rows" unique_id=1799568279]
@@ -261,7 +164,6 @@ layout_mode = 2
 [node name="StageTitle" type="Label" parent="Layout/Columns/Left/Rows" unique_id=1524970591]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.88, 0.25, 1)
 text = "STAGE"
 
 [node name="StageGrid" type="GridContainer" parent="Layout/Columns/Left/Rows" unique_id=742368062]
@@ -344,7 +246,6 @@ script = ExtResource("2_canvas")
 [node name="Hint" type="Label" parent="Layout/Columns/Middle" unique_id=1626061383]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.76, 1, 1)
 theme_override_font_sizes/font_size = 10
 text = "Click: place   Right-click: delete   +/-: count
 Drag 1st enemy: move   Drag others: spread out
@@ -360,7 +261,6 @@ layout_mode = 2
 [node name="WaveTitle" type="Label" parent="Layout/Columns/Right/Rows" unique_id=1730782732]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.88, 0.25, 1)
 text = "WAVE 1"
 
 [node name="WaveGrid" type="GridContainer" parent="Layout/Columns/Right/Rows" unique_id=14165766]
@@ -426,7 +326,6 @@ layout_mode = 2
 [node name="GroupTitle" type="Label" parent="Layout/Columns/Right/Rows" unique_id=1416611549]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.88, 0.25, 1)
 text = "GROUP"
 
 [node name="GroupGrid" type="GridContainer" parent="Layout/Columns/Right/Rows" unique_id=219894383]
@@ -613,7 +512,7 @@ offset_top = 4.0
 offset_right = -6.0
 offset_bottom = 20.0
 grow_horizontal = 0
-theme_override_colors/font_outline_color = Color(0.0627, 0.0627, 0.1882, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 12
 text = "ESC: back to builder"
