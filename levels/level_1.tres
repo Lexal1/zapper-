@@ -1,16 +1,16 @@
 [gd_resource type="Resource" script_class="Level" format=3 uid="uid://01n5dg5h27ea"]
 
-[ext_resource type="Script" uid="uid://hwnayaeos4fp" path="res://scripts/level.gd" id="1_level"]
-[ext_resource type="AudioStream" uid="uid://dr77mdy677cg5" path="res://assets/audio/banana.ogg" id="2_n7ggn"]
-[ext_resource type="Script" uid="uid://yss8l4pimt61" path="res://scripts/wave.gd" id="2_wave"]
-[ext_resource type="Script" uid="uid://cvxv50fb3rlhc" path="res://scripts/spawn_event.gd" id="3_event"]
+[ext_resource type="Script" path="res://scripts/level.gd" id="1_level"]
+[ext_resource type="AudioStream" path="res://assets/audio/banana.ogg" id="2_n7ggn"]
+[ext_resource type="Script" path="res://scripts/wave.gd" id="2_wave"]
+[ext_resource type="Script" path="res://scripts/spawn_event.gd" id="3_event"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/enemy_popcorn.tscn" id="7_08bpo"]
-[ext_resource type="PackedScene" uid="uid://d4cnhpa5fc2rr" path="res://scenes/enemies/enemy_white.tscn" id="8_n7ggn"]
-[ext_resource type="Texture2D" uid="uid://cydrcajfwpsu5" path="res://assets/grass.png" id="background"]
-[ext_resource type="PackedScene" uid="uid://cfnxkh7yehkwg" path="res://scenes/enemies/enemy_diver.tscn" id="blue"]
-[ext_resource type="PackedScene" uid="uid://bs8jlotp4sgmr" path="res://scenes/boss.tscn" id="boss"]
-[ext_resource type="PackedScene" uid="uid://v8oux5c3qyi7" path="res://scenes/enemies/enemy_purple.tscn" id="purple"]
-[ext_resource type="PackedScene" uid="uid://bkbao5uggwdul" path="res://scenes/enemies/enemy_drone.tscn" id="white"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_white.tscn" id="8_n7ggn"]
+[ext_resource type="Texture2D" path="res://assets/grass.png" id="background"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_diver.tscn" id="blue"]
+[ext_resource type="PackedScene" path="res://scenes/boss.tscn" id="boss"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_purple.tscn" id="purple"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_drone.tscn" id="white"]
 
 [sub_resource type="Resource" id="w1_e1"]
 script = ExtResource("3_event")
@@ -141,7 +141,7 @@ route = PackedVector2Array()
 [sub_resource type="Resource" id="w5_e3"]
 script = ExtResource("3_event")
 enemy = ExtResource("boss")
-delay = 14.0
+delay = 15.0
 path = PackedVector2Array()
 route = PackedVector2Array()
 

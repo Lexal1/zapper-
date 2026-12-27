@@ -25,6 +25,7 @@
 [ext_resource type="Script" uid="uid://xxfs3os1e5e2" path="res://scripts/screen_fade.gd" id="22_fade"]
 [ext_resource type="Shader" uid="uid://c1ayiwu3vu1yc" path="res://scripts/screen_fade.gdshader" id="23_fade_shader"]
 [ext_resource type="AudioStream" uid="uid://1wocno1rqbqj" path="res://assets/audio/alarm.wav" id="24_alarm"]
+[ext_resource type="AudioStream" uid="uid://cq07jijfnyi7d" path="res://assets/audio/pickup.wav" id="25_pickup"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_g4v7s"]
 shader = ExtResource("1_fc0e3")
@@ -332,6 +333,9 @@ mouse_filter = 2
 texture = SubResource("AtlasTexture_slot3")
 expand_mode = 1
 stretch_mode = 5
+
+[node name="PickupSfx" type="AudioStreamPlayer" parent="HUD"]
+stream = ExtResource("25_pickup")
 
 [node name="Banner" type="Label" parent="HUD" unique_id=1898332332]
 visible = false

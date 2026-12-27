@@ -5,6 +5,7 @@ extends VBoxContainer
 signal set_completed(collected: Array[Bullet.Type])
 
 const POWERUP_SET := 3 ## Canisters in a set.
+const PICKUP_PITCHES: Array[float] = [1.0, 1.26, 1.5] ## Pickup sound for each canister in the set: a rising major chord.
 const EMPTY_SLOT := {
 	Bullet.Type.YELLOW: Color(0.75, 0.6, 0.0, 0.35),
 	Bullet.Type.BLUE: Color(0.0, 0.4, 0.85, 0.35),
@@ -17,6 +18,7 @@ const SHEET_CELL := 24 ## Pixels per sprite sheet frame.
 var powerups: Array[Bullet.Type] = [] ## Collected so far; used up at three.
 
 @onready var slots: Array[Node] = get_children()
+@onready var pickup_sfx: AudioStreamPlayer = $"../PickupSfx" ## Not a child, since those are all slots.
 @onready var player: Node2D = get_tree().get_first_node_in_group("player")
 
 
@@ -26,6 +28,8 @@ func _ready() -> void:
 
 func collect_powerup(type: Bullet.Type) -> void:
 	powerups.append(type)
+	pickup_sfx.pitch_scale = PICKUP_PITCHES[powerups.size() - 1]
+	pickup_sfx.play()
 	update_slots()
 	if powerups.size() < POWERUP_SET:
 		return
