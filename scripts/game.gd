@@ -9,6 +9,7 @@ const STAGE_CLEAR := preload("uid://dyd7y2c4ro4cr")
 @export var lives := 3
 @export var extra_life_score := 65536 ## An extra life every time the score passes a multiple of this.
 @export var mixed_set_score := 10000 ## Bonus for one of each powerup.
+@export var same_type_score := 1000 ## Bonus for three powerups matching the ship's current type.
 
 var score := 0
 var shown_score := 0 ## What the HUD displays; lags behind score while the tally counts up.
@@ -111,12 +112,15 @@ func update_hud() -> void:
 	hud.show_lives(lives)
 
 
-## Three of a kind changes the ship, one of each scores a bonus, anything else does nothing.
+## Three of a kind changes the ship (or scores points if it's already that type),
+## one of each scores a bonus, anything else does nothing.
 func _on_powerups_set_completed(collected: Array[Bullet.Type]) -> void:
 	var kinds := {}
 	for type in collected:
 		kinds[type] = true
-	if kinds.size() == 1:
+	if kinds.size() == 1 and collected[0] == player.bullet_type:
+		score_same_type()
+	elif kinds.size() == 1:
 		player.change_type(collected[0])
 		hud.show_banner("%s SHIP!" % Bullet.Type.find_key(collected[0]), 1.2)
 	elif kinds.size() == collected.size():
@@ -125,6 +129,14 @@ func _on_powerups_set_completed(collected: Array[Bullet.Type]) -> void:
 		hud.show_banner("BONUS +%d" % mixed_set_score, 1.2)
 	else:
 		type_change_fail_sfx.play()
+
+
+## Collected three powerups of the type the ship already is.
+func score_same_type() -> void:
+	if not stage_cleared: # don't cover up the stage clear banner
+		hud.show_banner("+%d" % same_type_score, 0.8)
+	Hud.pop(hud.score_label, 1.3)
+	add_score(same_type_score)
 
 
 func _on_player_hit_taken() -> void:

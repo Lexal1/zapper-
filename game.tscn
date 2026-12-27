@@ -206,7 +206,7 @@ stream = ExtResource("15_extra_life")
 
 [node name="EnemyShootSfx" type="AudioStreamPlayer" parent="." unique_id=1214145220]
 stream = ExtResource("14_enemy_shoot")
-volume_db = -8.0
+volume_db = -2.0
 max_polyphony = 2
 
 [node name="Container" type="Control" parent="." unique_id=758535336]

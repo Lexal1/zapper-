@@ -9,6 +9,7 @@ height = 24.0
 
 [node name="Powerup" type="Area2D" unique_id=1849638648 groups=["powerups"]]
 z_index = 7
+scale = Vector2(2, 2)
 collision_layer = 0
 monitorable = false
 script = ExtResource("1_script")
