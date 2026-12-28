@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://1wocno1rqbqj"
-path="res://.godot/imported/alarm.wav-2a8fd0998cff7f0838a049073b8986b1.sample"
+uid="uid://cb5fpxw84hu20"
+path="res://.godot/imported/die.wav-b4be1a58ed745f23629b6fce5ebf82a4.sample"
 
 [deps]
 
-source_file="res://assets/audio/alarm.wav"
-dest_files=["res://.godot/imported/alarm.wav-2a8fd0998cff7f0838a049073b8986b1.sample"]
+source_file="res://assets/audio/sfx/die.wav"
+dest_files=["res://.godot/imported/die.wav-b4be1a58ed745f23629b6fce5ebf82a4.sample"]
 
 [params]
 

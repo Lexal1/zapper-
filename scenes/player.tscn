@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" uid="uid://crxi7uwg2jm8y" path="res://scripts/player.gd" id="1_g2els"]
 [ext_resource type="Texture2D" uid="uid://cquq7fyyn1poi" path="res://assets/zapper!.png" id="2_qhqgy"]
-[ext_resource type="AudioStream" uid="uid://bqclom36qq30r" path="res://assets/audio/shoot.wav" id="3_shoot"]
-[ext_resource type="AudioStream" uid="uid://cb5fpxw84hu20" path="res://assets/audio/die.wav" id="4_die"]
-[ext_resource type="AudioStream" uid="uid://dk52ceasjc67o" path="res://assets/audio/type change.wav" id="5_change"]
+[ext_resource type="AudioStream" uid="uid://bqclom36qq30r" path="res://assets/audio/sfx/shoot.wav" id="3_shoot"]
+[ext_resource type="AudioStream" uid="uid://cb5fpxw84hu20" path="res://assets/audio/sfx/die.wav" id="4_die"]
+[ext_resource type="AudioStream" uid="uid://dk52ceasjc67o" path="res://assets/audio/sfx/type change.wav" id="5_change"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_hitbox"]
 radius = 3.0

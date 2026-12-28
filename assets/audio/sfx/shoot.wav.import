@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://cx2fnao6f4vlx"
-path="res://.godot/imported/explode.wav-cfae5cfb6a02bfb408c9d57edb8ba93d.sample"
+uid="uid://bqclom36qq30r"
+path="res://.godot/imported/shoot.wav-f3ce9b4ae60220ecd3cf78df7278a10f.sample"
 
 [deps]
 
-source_file="res://assets/audio/explode.wav"
-dest_files=["res://.godot/imported/explode.wav-cfae5cfb6a02bfb408c9d57edb8ba93d.sample"]
+source_file="res://assets/audio/sfx/shoot.wav"
+dest_files=["res://.godot/imported/shoot.wav-f3ce9b4ae60220ecd3cf78df7278a10f.sample"]
 
 [params]
 

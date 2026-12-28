@@ -3,11 +3,13 @@ extends Node2D
 ## The floor and mode 7 view live in mode7.gd, the on-screen display in hud.gd.
 
 const STAGE_CLEAR := preload("uid://dyd7y2c4ro4cr")
+const GAME_OVER := preload("uid://bryryhaeb6rt0")
 
 @export var levels: Array[Level] = [] ## Stages, in order.
 @export var blackout_time := 1.0 ## Seconds of black screen between stages.
 @export var lives := 3
 @export var music_stop_time := 2.5 ## Seconds the music takes to wind down on game over.
+@export var game_over_fade_time := 2.0 ## Seconds the game over music takes to fade in, once the final score is counted.
 @export var extra_life_score := 65536 ## An extra life every time the master score passes a multiple of this.
 @export var mixed_set_score := 10000 ## Bonus for one of each powerup.
 @export var same_type_score := 1000 ## Bonus for three powerups matching the ship's current type.
@@ -73,6 +75,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	update_alarm()
+	if can_retry:
+		hud.flash_retry(music_beat())
 	shake = maxf(shake - delta, 0.0)
 	# Whole sprite pixels, and only upwards: the floor has spare rows at the bottom, so no edge shows.
 	# Moves the playfield's canvas only, so positions, aiming and the HUD aren't affected.
@@ -125,11 +129,16 @@ func update_alarm() -> void:
 
 ## The music's position, counted in alarms.
 func current_alarm_step() -> int:
+	return floori(music_beat() / ALARM_BEATS)
+
+
+## The music's position in beats.
+func music_beat() -> float:
 	var bpm: float = music.stream.get("bpm") if music.stream.get("bpm") else DEFAULT_BPM
 	var time := music.get_playback_position() + AudioServer.get_time_since_last_mix()
 	if music.stream is AudioStreamMP3:
 		time -= MP3_DELAY
-	return floori(time * bpm / 60.0 / ALARM_BEATS)
+	return time * bpm / 60.0
 
 
 ## One of the little explosions on the boss's wreck. Each one cuts off the last one's sound.
@@ -282,9 +291,11 @@ func _on_player_hit_taken() -> void:
 		run_game_over()
 
 
-## The music and ground wind down, the final score counts up, then the retry prompt shows.
+## The music and ground wind down, the final score counts up, then the game over music
+## fades in and the retry prompt shows.
 func run_game_over() -> void:
 	game_over = true
+	wave_runner.stopped = true
 	alarm_on = false
 	player.die()
 	mode7.stop_ground()
@@ -293,8 +304,8 @@ func run_game_over() -> void:
 	await tally.count_final(banked_score, stage_score)
 	# Shots still in the air can score during the count, so read the total again.
 	tally.show_total(banked_score + stage_score, "FINAL SCORE")
+	fade_in_game_over_music()
 	await get_tree().create_timer(0.6, false).timeout
-	hud.show_retry()
 	can_retry = true
 
 
@@ -304,6 +315,14 @@ func wind_down_music() -> void:
 	slow.tween_property(music, "pitch_scale", 0.01, music_stop_time) # can't be 0
 	await slow.finished
 	music.stop()
+
+
+func fade_in_game_over_music() -> void:
+	music.stream = GAME_OVER
+	music.pitch_scale = 1.0 # winding down left it near 0
+	music.volume_linear = 0.0
+	music.play()
+	create_tween().tween_property(music, "volume_linear", 1.0, game_over_fade_time)
 
 
 ## Boss down: cut the music. The wreck makes the noise (see small_blast and big_blast).

@@ -10,12 +10,12 @@
 [ext_resource type="Resource" uid="uid://01n5dg5h27ea" path="res://levels/level_1.tres" id="7_level"]
 [ext_resource type="Shader" uid="uid://dscfvmtpjsp4u" path="res://scripts/snes_filter.gdshader" id="8_snes"]
 [ext_resource type="Texture2D" uid="uid://cquq7fyyn1poi" path="res://assets/zapper!.png" id="9_sheet"]
-[ext_resource type="AudioStream" uid="uid://cx2fnao6f4vlx" path="res://assets/audio/explode.wav" id="10_explode"]
-[ext_resource type="AudioStream" uid="uid://d08t75obep66b" path="res://assets/audio/kill.wav" id="11_kill"]
-[ext_resource type="AudioStream" uid="uid://377ik0q6v36a" path="res://assets/audio/type change fail.wav" id="12_fail"]
-[ext_resource type="AudioStream" uid="uid://ct7wen0x3qinc" path="res://assets/audio/EXCELLENT!.wav" id="13_excellent"]
-[ext_resource type="AudioStream" uid="uid://bodlt4ny63spo" path="res://assets/audio/enemy shoot.wav" id="14_enemy_shoot"]
-[ext_resource type="AudioStream" uid="uid://dk52ceasjc67o" path="res://assets/audio/type change.wav" id="15_extra_life"]
+[ext_resource type="AudioStream" uid="uid://cx2fnao6f4vlx" path="res://assets/audio/sfx/explode.wav" id="10_explode"]
+[ext_resource type="AudioStream" uid="uid://d08t75obep66b" path="res://assets/audio/sfx/kill.wav" id="11_kill"]
+[ext_resource type="AudioStream" uid="uid://377ik0q6v36a" path="res://assets/audio/sfx/type change fail.wav" id="12_fail"]
+[ext_resource type="AudioStream" uid="uid://ct7wen0x3qinc" path="res://assets/audio/sfx/EXCELLENT!.wav" id="13_excellent"]
+[ext_resource type="AudioStream" uid="uid://bodlt4ny63spo" path="res://assets/audio/sfx/enemy shoot.wav" id="14_enemy_shoot"]
+[ext_resource type="AudioStream" uid="uid://dk52ceasjc67o" path="res://assets/audio/sfx/type change.wav" id="15_extra_life"]
 [ext_resource type="Script" uid="uid://dvsp8ibl65yhk" path="res://scripts/mode7.gd" id="16_mode7"]
 [ext_resource type="Script" uid="uid://dghfy84a6sron" path="res://scripts/shadows.gd" id="17_shadows"]
 [ext_resource type="Script" uid="uid://c2gnheda3nyjh" path="res://scripts/hud.gd" id="18_hud"]
@@ -24,11 +24,11 @@
 [ext_resource type="Script" uid="uid://hwnayaeos4fp" path="res://scripts/level.gd" id="21_level_script"]
 [ext_resource type="Script" uid="uid://xxfs3os1e5e2" path="res://scripts/screen_fade.gd" id="22_fade"]
 [ext_resource type="Shader" uid="uid://c1ayiwu3vu1yc" path="res://scripts/screen_fade.gdshader" id="23_fade_shader"]
-[ext_resource type="AudioStream" uid="uid://1wocno1rqbqj" path="res://assets/audio/alarm.wav" id="24_alarm"]
-[ext_resource type="AudioStream" uid="uid://cq07jijfnyi7d" path="res://assets/audio/pickup.wav" id="25_pickup"]
+[ext_resource type="AudioStream" uid="uid://1wocno1rqbqj" path="res://assets/audio/sfx/alarm.wav" id="24_alarm"]
+[ext_resource type="AudioStream" uid="uid://cq07jijfnyi7d" path="res://assets/audio/sfx/pickup.wav" id="25_pickup"]
 [ext_resource type="Script" uid="uid://cttpvdaptf77w" path="res://scripts/pause.gd" id="26_pause"]
 [ext_resource type="Shader" uid="uid://b2g0n6j6ca2lx" path="res://scripts/shadow.gdshader" id="26_shadow"]
-[ext_resource type="AudioStream" uid="uid://bm2uqescrlh6y" path="res://assets/audio/smb_pause.wav" id="27_pause"]
+[ext_resource type="AudioStream" uid="uid://bm2uqescrlh6y" path="res://assets/audio/sfx/smb_pause.wav" id="27_pause"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_g4v7s"]
 shader = ExtResource("1_fc0e3")
@@ -308,28 +308,6 @@ _data = {
 &"life_lost": SubResource("Animation_life_lost")
 }
 
-[sub_resource type="Animation" id="Animation_blink_retry"]
-resource_name = "blink_retry"
-length = 0.8
-loop_mode = 1
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("Retry:visible")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.4),
-"transitions": PackedFloat32Array(1, 1),
-"update": 1,
-"values": [true, false]
-}
-
-[sub_resource type="AnimationLibrary" id="AnimationLibrary_retry"]
-_data = {
-&"blink_retry": SubResource("Animation_blink_retry")
-}
-
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_fade"]
 shader = ExtResource("23_fade_shader")
 shader_parameter/mosaic = 1.0
@@ -494,6 +472,7 @@ volume_db = -6.0
 
 [node name="TypeChangeFailSfx" type="AudioStreamPlayer" parent="." unique_id=1086278632]
 stream = ExtResource("12_fail")
+volume_db = 4.0
 
 [node name="ExcellentSfx" type="AudioStreamPlayer" parent="." unique_id=1330281286]
 stream = ExtResource("13_excellent")
@@ -702,9 +681,6 @@ libraries/ = SubResource("AnimationLibrary_banner")
 
 [node name="LivesAnimation" type="AnimationPlayer" parent="HUD" unique_id=310406757]
 libraries/ = SubResource("AnimationLibrary_lives")
-
-[node name="RetryAnimation" type="AnimationPlayer" parent="HUD" unique_id=940684528]
-libraries/ = SubResource("AnimationLibrary_retry")
 
 [node name="Blackout" type="CanvasLayer" parent="." unique_id=1853038471]
 layer = 5

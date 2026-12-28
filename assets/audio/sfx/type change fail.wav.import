@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://377ik0q6v36a"
-path="res://.godot/imported/type change fail.wav-d7df0c57be5fd39d5480faca695eb89c.sample"
+path="res://.godot/imported/type change fail.wav-9b97d6bbbd32c5aff2c1bdd143a8600c.sample"
 
 [deps]
 
-source_file="res://assets/audio/type change fail.wav"
-dest_files=["res://.godot/imported/type change fail.wav-d7df0c57be5fd39d5480faca695eb89c.sample"]
+source_file="res://assets/audio/sfx/type change fail.wav"
+dest_files=["res://.godot/imported/type change fail.wav-9b97d6bbbd32c5aff2c1bdd143a8600c.sample"]
 
 [params]
 

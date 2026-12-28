@@ -5,6 +5,7 @@ extends CanvasLayer
 
 const LETTER_TIME := 0.025 ## Seconds per letter as banners type out.
 const HOP_STEP := 0.04
+const RETRY_FLASH := 0.5 ## How much of each beat the retry prompt shows for.
 
 ## Palette swatches, keyed by the animations (as numbers: see the enum in palette.gd).
 var banner_swatch := Palette.WHITE:
@@ -22,7 +23,7 @@ var lives_swatch := Palette.WHITE:
 @onready var banner: Label = $Banner
 @onready var banner_animation: AnimationPlayer = $BannerAnimation
 @onready var lives_animation: AnimationPlayer = $LivesAnimation
-@onready var retry_animation: AnimationPlayer = $RetryAnimation
+@onready var retry_label: Label = $Retry
 
 
 func show_score(score: int) -> void:
@@ -52,9 +53,9 @@ func show_banner(text: String, seconds := 0.0) -> void:
 			banner.hide()
 
 
-## Blinks the retry prompt until the scene reloads.
-func show_retry() -> void:
-	retry_animation.play("blink_retry")
+## Flashes the retry prompt on with each beat of the music. Call every frame.
+func flash_retry(beat: float) -> void:
+	retry_label.visible = fposmod(beat, 1.0) < RETRY_FLASH
 
 
 ## The lives counter blinks red when one is lost.

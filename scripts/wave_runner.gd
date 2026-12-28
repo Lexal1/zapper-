@@ -6,6 +6,8 @@ signal level_finished
 
 @export var spawn_parent: Node ## Where enemies go. Defaults to this node's parent.
 
+var stopped := false ## No more waves. The one already playing carries on.
+
 
 func _ready() -> void:
 	if spawn_parent == null:
@@ -20,16 +22,16 @@ func _alive() -> bool:
 func run(level: Level) -> void:
 	while _alive():
 		for i in level.waves.size():
-			if not _alive():
+			if stopped or not _alive():
 				return
 			await set_mode(level.waves[i].mode7)
-			if not _alive():
+			if stopped or not _alive():
 				return
 			wave_started.emit(i + 1, i == level.waves.size() - 1 and not level.loop)
 			await play_wave(level.waves[i])
 		if not level.loop:
 			break
-	if _alive():
+	if _alive() and not stopped:
 		level_finished.emit()
 
 

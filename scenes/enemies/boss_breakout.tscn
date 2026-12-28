@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://cow8afirmlkae" path="res://scenes/enemies/enemy.tscn" id="1_base"]
 [ext_resource type="Script" uid="uid://dmb4hsmcykbpx" path="res://scripts/boss_breakout.gd" id="2_script"]
-[ext_resource type="AudioStream" uid="uid://bodlt4ny63spo" path="res://assets/audio/enemy shoot.wav" id="3_bounce"]
+[ext_resource type="AudioStream" uid="uid://bodlt4ny63spo" path="res://assets/audio/sfx/enemy shoot.wav" id="3_bounce"]
 
 [node name="BossBreakout" unique_id=384464153 instance=ExtResource("1_base")]
 collision_layer = 0

@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://bm2uqescrlh6y"
-path="res://.godot/imported/smb_pause.wav-2c69dbd482f606115fb7aebbf10ec1d0.sample"
+path="res://.godot/imported/smb_pause.wav-c5bfe99c4a09389403d610a96fc1f6fc.sample"
 
 [deps]
 
-source_file="res://assets/audio/smb_pause.wav"
-dest_files=["res://.godot/imported/smb_pause.wav-2c69dbd482f606115fb7aebbf10ec1d0.sample"]
+source_file="res://assets/audio/sfx/smb_pause.wav"
+dest_files=["res://.godot/imported/smb_pause.wav-c5bfe99c4a09389403d610a96fc1f6fc.sample"]
 
 [params]
 
