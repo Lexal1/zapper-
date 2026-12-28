@@ -11,7 +11,7 @@ const COMMIT := 90.0 ## Stops steering this far above the player, so late dodges
 @export var hover_y := 90.0 ## Height it flies in at and loops from before swooping.
 @export var dive_speed := 330.0 ## Top speed of the swoop.
 @export var dive_turn := 1.8 ## How sharply it curves toward the player, in radians per second.
-@export var dives := 3 ## Attacks before it flies off for good.
+@export var dives := 3 ## Most attacks before it flies off for good. It only comes back while other kinds of enemies are around.
 
 var stage := Stage.ENTER
 var side := 1.0 ## Which way it flies in and loops: 1 = from the left, -1 = from the right.
@@ -36,7 +36,8 @@ func enter() -> void:
 
 
 ## Flies in, does one loop as the player's warning, then swoops at them without ever stopping.
-## Leaves by the bottom and comes back in from the same side until it's out of dives.
+## Leaves by the bottom and comes back in from the same side until it's out of dives,
+## or only divers are left: a straggler coming back then looks like a random extra spawn.
 func move(delta: float) -> void:
 	match stage:
 		Stage.ENTER: # straight across to its spawn position, then a loop that ends facing down
@@ -55,10 +56,15 @@ func move(delta: float) -> void:
 			face(heading)
 			if not get_viewport_rect().grow(EDGE).has_point(position):
 				dives -= 1
-				if dives <= 0:
+				if dives <= 0 or only_divers_left():
 					queue_free()
 					return
 				enter()
+
+
+## True once every other kind of enemy is gone.
+func only_divers_left() -> bool:
+	return get_tree().get_nodes_in_group("enemies").all(func(enemy): return enemy.get_script() == get_script())
 
 
 ## Flies along a circle toward `side`. Returns how far around it has gone.

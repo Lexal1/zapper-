@@ -105,10 +105,10 @@ events = Array[ExtResource("5_rfwmd")]([SubResource("w2_e1"), SubResource("w2_e2
 [sub_resource type="Resource" id="w3_e1"]
 script = ExtResource("5_rfwmd")
 enemy = ExtResource("9_8p444")
-count = 14
-interval = 0.462
+count = 5
+interval = 0.25
 x = 0.05
-x_step = 0.069
+x_step = 0.075
 path = PackedVector2Array()
 route = PackedVector2Array()
 
@@ -126,7 +126,7 @@ route = PackedVector2Array()
 [sub_resource type="Resource" id="w3_e3"]
 script = ExtResource("5_rfwmd")
 enemy = ExtResource("7_osjg6")
-delay = 6.0
+delay = 9.0
 count = 5
 interval = 0.75
 x = 0.3
@@ -134,9 +134,20 @@ x_step = 0.1
 path = PackedVector2Array()
 route = PackedVector2Array()
 
+[sub_resource type="Resource" id="w3_e4"]
+script = ExtResource("5_rfwmd")
+enemy = ExtResource("9_8p444")
+delay = 6.0
+count = 5
+interval = 0.25
+x = 0.95
+x_step = -0.075
+path = PackedVector2Array()
+route = PackedVector2Array()
+
 [sub_resource type="Resource" id="w3"]
 script = ExtResource("4_8p444")
-events = Array[ExtResource("5_rfwmd")]([SubResource("w3_e1"), SubResource("w3_e2"), SubResource("w3_e3")])
+events = Array[ExtResource("5_rfwmd")]([SubResource("w3_e1"), SubResource("w3_e2"), SubResource("w3_e3"), SubResource("w3_e4")])
 
 [sub_resource type="Resource" id="w4_e1"]
 script = ExtResource("5_rfwmd")
