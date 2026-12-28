@@ -11,6 +11,14 @@ const ROTATION_SPEED = 1.0 # Adjust for smoother/faster rotation
 @export var rotation_step := PI / 16 ## Sprite rotation snap. PSX GPU can rotate freely (0); PI / 8 = strict SNES-style frames.
 @export var bank_angle := deg_to_rad(30) ## Mode 7: how far the ship banks when strafing.
 
+@export_group("Tap fire")
+## Yellow and white tap a plain straight pair; red and blue get their own.
+@export var tap_homing_speed := 500.0
+@export var tap_homing_pull := 3500.0 ## Red: much stronger than the held version. Higher = tighter turns.
+@export var tap_homing_lifetime := 2.0 ## Red: seconds before a shot gives up, so it can't circle an enemy forever.
+@export var tap_wave_width := 32.0 ## Blue: how far each shot swings out to its side.
+@export var tap_wave_time := 0.25 ## Blue: seconds between the pair's bounces off each other.
+
 @export_group("Hold fire")
 ## Holding fire swaps to a focused attack that depends on bullet_type, like the ships in Star Waspir.
 @export var hold_delay := 0.25 ## Seconds fire must be held before the special starts.
@@ -131,7 +139,7 @@ func _physics_process(delta: float) -> void:
 	sprite.visible = invuln == 0.0 or int(invuln * 20) % 2 == 0
 
 
-## Tapping shoots the normal pair; holding switches to the bullet type's special.
+## Tapping shoots a pair that depends on the bullet type; holding switches to the bullet type's special.
 func update_fire(delta: float) -> void:
 	if Input.is_action_just_pressed("1"):
 		tap_queued = true
@@ -148,7 +156,7 @@ func update_fire(delta: float) -> void:
 	elif tap_queued:
 		tap_queued = false
 		shot_cooldown = fire_rate
-		shoot_pair()
+		shoot_tap()
 
 
 ## Star Waspir's focused attacks: yellow = Yellow Ship, blue = Gray Ship, red = Red Ship.
@@ -197,10 +205,19 @@ func next_volley(interval: float, burst_size: int) -> void:
 	shot_cooldown = interval * (2.0 if burst == 0 else 1.0)
 
 
-func shoot_pair() -> void:
+func shoot_tap() -> void:
 	shoot_sfx.play()
-	for side in [-10.0, 10.0]:
-		spawn_shot(side)
+	for side in [-1.0, 1.0]:
+		var shot := spawn_shot(side * 10.0)
+		match bullet_type:
+			Bullet.Type.RED: # strongly homing
+				shot.velocity = Vector2.UP * tap_homing_speed
+				shot.homing = tap_homing_pull
+				shot.lifetime = tap_homing_lifetime
+				shot.target = null # homing replaces mode 7's aim assist
+			Bullet.Type.BLUE: # mirrored sine waves that meet in the middle, as if bouncing off each other
+				shot.wave_width = side * tap_wave_width
+				shot.wave_time = tap_wave_time
 
 
 func spawn_shot(side: float) -> Bullet:

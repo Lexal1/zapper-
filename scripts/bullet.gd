@@ -62,6 +62,8 @@ var alt := 0.0 ## Mode 7 altitude (see mode7.gd). Only things at about the same 
 var alt_velocity := 0.0
 var target: Node2D = null ## Mode 7 aim assist: enemy this shot curves toward.
 var target_offset := 0.0 ## Aims this far to the side of the target, so volleys keep their shape.
+var wave_width := 0.0 ## Swings this far sideways and back in a sine wave. Negative = to the left, 0 = flies straight.
+var wave_time := 0.25 ## Seconds per swing out and back.
 var already_hit: Array[Node] = []
 var t := 0.0
 var flash := 0.0 ## Seconds of white blinking left.
@@ -113,6 +115,10 @@ func _physics_process(delta: float) -> void:
 	if type == Type.GREEN:
 		wander(delta)
 	position += velocity * delta
+	if wave_width != 0.0:
+		var sway := wave_offset(t + delta) - wave_offset(t)
+		position.x += sway
+		target_offset += sway # so aim assist doesn't flatten the wave
 	if is_instance_valid(target) and target.position.y < position.y:
 		position.x = move_toward(position.x, target.position.x + target_offset, steer_speed * delta)
 		alt = move_toward(alt, target.alt, steer_speed * delta)
@@ -137,6 +143,11 @@ func _physics_process(delta: float) -> void:
 			try_hit(area)
 		for body in get_overlapping_bodies():
 			try_hit(body)
+
+
+## Sideways distance from the starting line, `time` seconds after being fired.
+func wave_offset(time: float) -> float:
+	return wave_width * (1.0 - cos(time * TAU / wave_time)) / 2.0
 
 
 ## Bends the path toward the nearest enemy without changing speed. A weak pull
@@ -185,6 +196,8 @@ func mix(other: Bullet) -> void:
 	flash = FLASH_TIME
 	damage = MIX_DAMAGE
 	homing = 0.0
+	wave_width = 0.0
+	lifetime = INF
 	target = null
 	alt_velocity = 0.0
 	match type:
