@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bs8jlotp4sgmr"]
 
 [ext_resource type="PackedScene" uid="uid://cow8afirmlkae" path="res://scenes/enemies/enemy.tscn" id="1_base"]
-[ext_resource type="Script" uid="uid://d1alnv8pua82o" path="res://scripts/boss.gd" id="2_script"]
+[ext_resource type="Script" uid="uid://dcy0owdmkksmj" path="res://scripts/boss_spiral.gd" id="2_script"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_hb5m1"]
 radius = 18.666668

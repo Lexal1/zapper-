@@ -1,6 +1,7 @@
 extends Node2D
 ## Shadows on the floor. Top-down: each sprite's silhouette, off to one side like the sun is behind it.
 ## Mode 7: blobs on the track, straight below everything, to show where it really is.
+## Drawn solid; the CanvasGroup above fades them all as one, so overlaps don't get darker.
 
 @export var color := Color(0.0, 0.05, 0.15, 0.45)
 @export var drop := Vector2(20.0, 28.0) ## Top-down: how far from its sprite a shadow falls, in screen pixels.
@@ -12,17 +13,20 @@ const RADIUS := {
 	"enemy_bullets": 8.0,
 	"player": 20.0,
 } ## Which groups cast shadows in mode 7, and how big.
-const TOP_DOWN: Array[String] = ["enemies", "powerups", "wrecks", "player"] ## Which groups cast shadows in top-down. No bullets, so they stay easy to read.
+const TOP_DOWN: Array[String] = ["enemies", "bars", "powerups", "wrecks", "player"] ## Which groups cast shadows in top-down. No bullets, so they stay easy to read.
 
-@onready var mode7: Mode7 = get_parent()
+@onready var group_canvas: CanvasGroup = get_parent()
+@onready var mode7: Mode7 = group_canvas.get_parent()
 
 
 func _draw() -> void:
 	# One kind fades out before the other fades in, as the view tips over.
 	if mode7.blend < 0.3:
-		draw_silhouettes(Color(color, color.a * (1.0 - smoothstep(0.0, 0.3, mode7.blend))))
+		group_canvas.self_modulate.a = color.a * (1.0 - smoothstep(0.0, 0.3, mode7.blend))
+		draw_silhouettes(Color(color, 1.0))
 	elif mode7.blend > 0.7:
-		draw_blobs()
+		group_canvas.self_modulate.a = color.a * smoothstep(0.7, 1.0, mode7.blend)
+		draw_blobs(Color(color, 1.0))
 
 
 func draw_silhouettes(tint: Color) -> void:
@@ -44,12 +48,11 @@ func draw_silhouette(sprite: Sprite2D, tint: Color) -> void:
 	draw_texture_rect_region(sprite.texture, sprite.get_rect(), area, tint)
 
 
-func draw_blobs() -> void:
-	var faded := Color(color, color.a * smoothstep(0.7, 1.0, mode7.blend))
+func draw_blobs(tint: Color) -> void:
 	for group in RADIUS:
 		for node in get_tree().get_nodes_in_group(group):
 			if node.visible:
-				draw_shadow(node.global_position, node.alt, RADIUS[group], faded)
+				draw_shadow(node.global_position, node.alt, RADIUS[group], tint)
 
 
 ## Shrinks as the thing casting it climbs, and grows as it nears the floor.

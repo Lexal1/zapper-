@@ -3,7 +3,10 @@
 [ext_resource type="PackedScene" uid="uid://cow8afirmlkae" path="res://scenes/enemies/enemy.tscn" id="1_base"]
 [ext_resource type="Script" uid="uid://dtlf605h85dbd" path="res://scripts/enemies/enemy_mode7.gd" id="2_script"]
 
-[node name="EnemyMode7" unique_id=1192969432 instance=ExtResource("1_base")]
+[sub_resource type="CircleShape2D" id="CircleShape2D_8lyr5"]
+radius = 12.010412
+
+[node name="EnemySquare" unique_id=1192969432 instance=ExtResource("1_base")]
 script = ExtResource("2_script")
 view = 1
 hp = 4
@@ -16,3 +19,6 @@ bullet_speed = 260.0
 
 [node name="Sprite2D" parent="." index="0" unique_id=537712695]
 frame = 30
+
+[node name="CollisionShape2D" parent="." index="1" unique_id=1303369722]
+shape = SubResource("CircleShape2D_8lyr5")

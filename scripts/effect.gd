@@ -107,11 +107,13 @@ static func snap_material() -> ShaderMaterial:
 	return _snap
 
 
-static func tint_material(tint: Color) -> ShaderMaterial:
+## outline: replaces the sprite's gray outline. Transparent = tint it like the rest.
+static func tint_material(tint: Color, outline := Color.TRANSPARENT) -> ShaderMaterial:
 	var made := ShaderMaterial.new()
 	made.shader = preload("res://scripts/palette_tint.gdshader")
 	made.set_shader_parameter("palette", Palette.TEXTURE)
 	made.set_shader_parameter("tint", tint)
+	made.set_shader_parameter("outline", outline)
 	return made
 
 

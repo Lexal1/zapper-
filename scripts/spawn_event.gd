@@ -10,6 +10,7 @@ extends Resource
 @export_range(-1.0, 1.0) var x_step := 0.0 ## Added to x for each next enemy (makes lines/diagonals).
 @export_range(0.0, 1.0) var height := 0.4 ## Mode 7 waves: how high they fly (0 = just over the floor, 1 = top of the screen).
 @export_range(-1.0, 1.0) var height_step := 0.0 ## Added to height for each next enemy.
+@export var bonus := false ## Shooting down the whole group scores the enemy's group_bonus.
 ## Optional curve to spawn along, instead of x_step and interval. Each point is (screens to the right
 ## of x, seconds after delay). It starts at x and delay, and enemies are spread evenly along it.
 @export var path := PackedVector2Array()

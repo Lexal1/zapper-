@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://da3oe4cklupiu"]
 
 [ext_resource type="PackedScene" uid="uid://cow8afirmlkae" path="res://scenes/enemies/enemy.tscn" id="1_base"]
 [ext_resource type="Script" uid="uid://c10h3lq4x4ycu" path="res://scripts/enemies/enemy_popcorn.gd" id="2_script"]
@@ -9,19 +9,18 @@ _data = {
 }
 point_count = 6
 
-[node name="EnemyPopcorn" instance=ExtResource("1_base")]
+[node name="EnemyPopcorn" unique_id=1665976887 instance=ExtResource("1_base")]
 script = ExtResource("2_script")
 hp = 1.0
 points = 50
-group_bonus = 2500
 outline = 0
 rams_player = true
 follows_route = true
-speed = 190.0
+speed = 250.0
 fire_rate = 0.0
 
-[node name="Sprite2D" parent="." index="0"]
+[node name="Sprite2D" parent="." index="0" unique_id=537712695]
 frame = 8
 
-[node name="Path" type="Path2D" parent="." index="2"]
+[node name="Path" type="Path2D" parent="." index="2" unique_id=279275952]
 curve = SubResource("Curve2D_path")

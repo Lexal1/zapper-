@@ -1,7 +1,7 @@
 extends Enemy
 ## Popcorn: a tumbling kernel that pops in one hit. A group flies in single file along the route
 ## drawn in the wave builder, or along this scene's Path node (starting from the spawn position,
-## mirrored on the right half of the screen) if it has none. Popping the whole group scores group_bonus.
+## mirrored on the right half of the screen) if it has none.
 
 const POPPED := preload("res://scenes/popped_kernel.tscn")
 const TUMBLE_SPEED := 7.0 ## Radians per second.

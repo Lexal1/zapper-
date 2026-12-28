@@ -39,7 +39,7 @@ var ground_power := 1.0 ## Share of ground_speed it scrolls at. Keyed by the "st
 
 @onready var background: Parallax2D = $SubViewport/Parallax2D
 @onready var floor_sprite: Sprite2D = $SubViewport/Parallax2D/Sprite2D
-@onready var shadows: Node2D = $Shadows
+@onready var shadows: Node2D = $ShadowGroup/Shadows
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 @onready var ground_animation: AnimationPlayer = $GroundAnimation ## Separate, so it can play during a transition.
 @onready var player: Node2D = get_tree().get_first_node_in_group("player")

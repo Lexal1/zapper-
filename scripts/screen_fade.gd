@@ -34,6 +34,12 @@ func fade_out() -> void:
 	await animation_player.animation_finished
 
 
+## Straight to black, until fade_in.
+func black() -> void:
+	brightness = 0.0
+	show()
+
+
 func fade_in() -> void:
 	play("fade_in")
 

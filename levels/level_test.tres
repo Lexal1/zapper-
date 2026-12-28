@@ -17,6 +17,7 @@ enemy = ExtResource("popcorn")
 count = 8
 interval = 0.25
 x = 0.3
+bonus = true
 path = PackedVector2Array()
 route = PackedVector2Array()
 

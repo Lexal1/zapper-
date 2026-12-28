@@ -14,7 +14,7 @@ const EDGE := 40.0 ## Enemies that chase the player keep this far from the scree
 @export var view := View.TOP_DOWN ## Which view this enemy belongs to. Waves only spawn enemies of their own view.
 @export var hp := 6.0
 @export var points := 100
-@export var group_bonus := 0 ## Extra points for shooting down every enemy of its spawn event. 0 = none.
+@export var group_bonus := 2500 ## Extra points for shooting down its whole group, if the group has its bonus switched on in the wave builder.
 @export var outline := Bullet.Outline.NONE ## Bullet types effective against this outline do extra damage. Also the colour of powerup it drops, unless the player needs another to finish three of a kind.
 @export var rams_player := false ## Hurts the player on contact, destroying itself.
 @export var follows_route := false ## Flies the route drawn for its group in the wave builder.

@@ -4,7 +4,7 @@
 [ext_resource type="AudioStream" uid="uid://dr77mdy677cg5" path="res://assets/audio/banana.ogg" id="2_n7ggn"]
 [ext_resource type="Script" uid="uid://yss8l4pimt61" path="res://scripts/wave.gd" id="2_wave"]
 [ext_resource type="Script" uid="uid://cvxv50fb3rlhc" path="res://scripts/spawn_event.gd" id="3_event"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/enemy_popcorn.tscn" id="7_08bpo"]
+[ext_resource type="PackedScene" uid="uid://da3oe4cklupiu" path="res://scenes/enemies/enemy_popcorn.tscn" id="7_08bpo"]
 [ext_resource type="PackedScene" uid="uid://d4cnhpa5fc2rr" path="res://scenes/enemies/enemy_white.tscn" id="8_n7ggn"]
 [ext_resource type="Texture2D" uid="uid://cydrcajfwpsu5" path="res://assets/grass.png" id="background"]
 [ext_resource type="PackedScene" uid="uid://cfnxkh7yehkwg" path="res://scenes/enemies/enemy_diver.tscn" id="blue"]
@@ -43,6 +43,7 @@ enemy = ExtResource("7_08bpo")
 delay = 5.0
 count = 10
 x = 0.05
+bonus = true
 path = PackedVector2Array()
 route = PackedVector2Array(0.05, 0.4, 0.3, 0.2, 0.7, 0.5, 0.95, 0.4)
 
@@ -67,9 +68,20 @@ delay = 6.0
 path = PackedVector2Array()
 route = PackedVector2Array()
 
+[sub_resource type="Resource" id="w3_e3"]
+script = ExtResource("3_event")
+enemy = ExtResource("7_08bpo")
+delay = 3.0
+count = 4
+interval = 0.417
+x = 0.7
+x_step = -0.133
+path = PackedVector2Array()
+route = PackedVector2Array()
+
 [sub_resource type="Resource" id="w3"]
 script = ExtResource("2_wave")
-events = Array[ExtResource("3_event")]([SubResource("w3_e1"), SubResource("w3_e2")])
+events = Array[ExtResource("3_event")]([SubResource("w3_e1"), SubResource("w3_e2"), SubResource("w3_e3")])
 
 [sub_resource type="Resource" id="w4_e1"]
 script = ExtResource("3_event")
@@ -98,8 +110,8 @@ enemy = ExtResource("white")
 delay = 8.5
 count = 2
 interval = 1.0
-x = 0.7
-x_step = -0.4
+x = 0.9
+x_step = -0.75
 path = PackedVector2Array()
 route = PackedVector2Array()
 
@@ -152,9 +164,20 @@ delay = 15.0
 path = PackedVector2Array()
 route = PackedVector2Array()
 
+[sub_resource type="Resource" id="w5_e4"]
+script = ExtResource("3_event")
+enemy = ExtResource("7_08bpo")
+delay = 3.5
+count = 4
+interval = 0.083
+x = 0.2
+x_step = 0.133
+path = PackedVector2Array()
+route = PackedVector2Array()
+
 [sub_resource type="Resource" id="w5"]
 script = ExtResource("2_wave")
-events = Array[ExtResource("3_event")]([SubResource("w5_e1"), SubResource("w5_e2"), SubResource("w5_e3")])
+events = Array[ExtResource("3_event")]([SubResource("w5_e1"), SubResource("w5_e2"), SubResource("w5_e3"), SubResource("w5_e4")])
 
 [resource]
 script = ExtResource("1_level")

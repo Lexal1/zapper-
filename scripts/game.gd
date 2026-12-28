@@ -14,6 +14,7 @@ const STAGE_CLEAR := preload("uid://dyd7y2c4ro4cr")
 
 const GROUP_KILL_NOTES: Array[int] = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21, 23, 24] ## Semitones the kill sound goes up by with each kill of a bonus group: a major scale. Stays on the last one.
 const SHAKE_RATE := 30.0 ## Shake positions per second.
+const SETTLE_FRAMES := 5 ## Frames of black before the first stage starts, while the game finishes loading.
 const HIT_PAUSE := 0.1 ## Seconds the action nearly freezes when the player is hit.
 const ALARM_BEATS := 2 ## The low health alarm sounds every this many beats of the music.
 const ALARM_GAP := 0.25 ## Least seconds between alarms, so the music looping can't double one up.
@@ -55,9 +56,15 @@ var shake_size := 0.0 ## In pixels.
 
 func _ready() -> void:
 	update_hud()
+	if levels.is_empty():
+		blackout.fade_in()
+		return
+	# Loading makes the first frames long, which would skip the start of the fade and the fly-in.
+	blackout.black()
+	for i in SETTLE_FRAMES:
+		await get_tree().process_frame
+	start_level()
 	blackout.fade_in()
-	if not levels.is_empty():
-		start_level.call_deferred()
 
 
 func _process(delta: float) -> void:
@@ -238,7 +245,6 @@ func _on_powerups_set_completed(collected: Array[Bullet.Type]) -> void:
 		score_same_type()
 	elif kinds.size() == 1:
 		player.change_type(collected[0])
-		hud.show_banner("%s SHIP!" % Bullet.Type.find_key(collected[0]), 1.2)
 	elif kinds.size() == collected.size():
 		add_score(mixed_set_score)
 		excellent_sfx.play()

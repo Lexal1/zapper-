@@ -35,7 +35,7 @@ var testing_wave := false ## The playtest is one wave, not the whole stage.
 @onready var wave_fields := {"mode7": %Mode7, "wait_for_clear": %WaitForClear,
 	"pause_after": %PauseAfter, "revenge_chance": %Revenge}
 @onready var group_fields := {"enemy": %Enemy, "count": %Count, "delay": %Delay, "interval": %Interval,
-	"x": %X, "x_step": %XStep, "height": %Height, "height_step": %HeightStep}
+	"x": %X, "x_step": %XStep, "height": %Height, "height_step": %HeightStep, "bonus": %Bonus}
 @onready var canvas: WaveCanvas = %Canvas
 
 

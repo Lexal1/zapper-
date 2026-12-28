@@ -81,7 +81,7 @@ func play_event(e: SpawnEvent, wave: Wave) -> void:
 		if in_mode7 and mode7:
 			enemy.set("alt", mode7.height_to_alt(spawn.z))
 		enemy.set("revenge_chance", wave.revenge_chance)
-		if enemy is Enemy and enemy.group_bonus > 0:
+		if e.bonus and enemy is Enemy:
 			enemy.died.connect(_on_group_enemy_died.bind(enemy, kills, e.count))
 		if enemy is Enemy and enemy.follows_route:
 			for point in SpawnEvent.smooth(e.route):

@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://1pktebc4j83r"]
+
+[ext_resource type="PackedScene" uid="uid://cow8afirmlkae" path="res://scenes/enemies/enemy.tscn" id="1_base"]
+[ext_resource type="Script" uid="uid://dmb4hsmcykbpx" path="res://scripts/boss_breakout.gd" id="2_script"]
+[ext_resource type="AudioStream" uid="uid://bodlt4ny63spo" path="res://assets/audio/enemy shoot.wav" id="3_bounce"]
+
+[node name="BossBreakout" unique_id=384464153 instance=ExtResource("1_base")]
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("2_script")
+columns = 6
+spacing = Vector2(76, 28)
+top_y = 84.0
+row_swatches = Array[int]([12, 10, 20, 18, 28])
+slow_speed = 210.0
+fast_speed = 400.0
+serve_y = 240.0
+serve_time = 1.0
+lost_time = 1.0
+catch_size = Vector2(36, 14)
+help_bars = 6
+help_angle = 0.4363323129985824
+points = 6000
+outline = 0
+is_boss = true
+drop_chance = 0.0
+speed = 160.0
+fire_rate = 0.0
+can_revenge = false
+
+[node name="Sprite2D" parent="." index="0" unique_id=537712695]
+hframes = 1
+vframes = 1
+frame = 0
+region_enabled = true
+region_rect = Rect2(48, 152, 16, 16)
+
+[node name="BounceSfx" type="AudioStreamPlayer" parent="." index="2" unique_id=1150817176]
+stream = ExtResource("3_bounce")
