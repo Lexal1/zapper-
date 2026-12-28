@@ -37,7 +37,7 @@ func collect_powerup(type: Bullet.Type) -> void:
 	powerups.clear()
 	set_completed.emit(collected)
 	# Leave the full set up for a moment, unless a new one has already started.
-	await get_tree().create_timer(0.8).timeout
+	await get_tree().create_timer(0.8, false).timeout
 	if powerups.is_empty():
 		update_slots()
 

@@ -188,9 +188,11 @@ func mix(other: Bullet) -> void:
 	target = null
 	alt_velocity = 0.0
 	match type:
-		Type.PURPLE: # shoots off diagonally, so it zigzags around the screen
+		Type.PURPLE: # shoots off diagonally, so it zigzags around the screen and hurts everyone
 			bounces = PURPLE_BOUNCES
 			velocity = Vector2.UP.rotated(randf_range(0.5, 1.0) * [-1.0, 1.0].pick_random()) * PURPLE_SPEED
+			collision_mask |= 1 # the player too
+			z_index = 10 # in front, like other bullets that can hurt you
 		Type.GREEN: # a hungry blob that wanders around and hurts everyone
 			pierce = true
 			lifetime = t + GREEN_LIFETIME

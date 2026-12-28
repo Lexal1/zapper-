@@ -47,7 +47,7 @@ func show_banner(text: String, seconds := 0.0) -> void:
 	banner_animation.play("type_banner", -1, 1.0 / (text.length() * LETTER_TIME)) # it's 1 second long
 	banner_animation.queue("cycle_banner")
 	if seconds > 0.0:
-		await get_tree().create_timer(seconds).timeout
+		await get_tree().create_timer(seconds, false).timeout
 		if banner.text == text:
 			banner.hide()
 

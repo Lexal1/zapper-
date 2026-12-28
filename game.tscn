@@ -26,7 +26,9 @@
 [ext_resource type="Shader" uid="uid://c1ayiwu3vu1yc" path="res://scripts/screen_fade.gdshader" id="23_fade_shader"]
 [ext_resource type="AudioStream" uid="uid://1wocno1rqbqj" path="res://assets/audio/alarm.wav" id="24_alarm"]
 [ext_resource type="AudioStream" uid="uid://cq07jijfnyi7d" path="res://assets/audio/pickup.wav" id="25_pickup"]
+[ext_resource type="Script" uid="uid://cttpvdaptf77w" path="res://scripts/pause.gd" id="26_pause"]
 [ext_resource type="Shader" uid="uid://b2g0n6j6ca2lx" path="res://scripts/shadow.gdshader" id="26_shadow"]
+[ext_resource type="AudioStream" uid="uid://bm2uqescrlh6y" path="res://assets/audio/smb_pause.wav" id="27_pause"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_g4v7s"]
 shader = ExtResource("1_fc0e3")
@@ -613,7 +615,7 @@ offset_top = 62.0
 offset_right = 58.0
 offset_bottom = 164.0
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = -1
 script = ExtResource("19_slots")
 
 [node name="Slot1" type="TextureRect" parent="HUD/Powerups" unique_id=136675585]
@@ -728,6 +730,32 @@ color = Color(0, 0, 0, 1)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="Blackout" unique_id=1854746940]
 libraries/ = SubResource("AnimationLibrary_fade")
+
+[node name="Pause" type="CanvasLayer" parent="." unique_id=634793117]
+process_mode = 3
+layer = 6
+visible = false
+script = ExtResource("26_pause")
+
+[node name="Label" type="Label" parent="Pause" unique_id=1012914406]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -100.0
+offset_right = 200.0
+offset_bottom = -50.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 32
+text = "PAUSED"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PauseSfx" type="AudioStreamPlayer" parent="Pause" unique_id=1419163917]
+stream = ExtResource("27_pause")
 
 [node name="SNESFilter" type="CanvasLayer" parent="." unique_id=390492427]
 layer = 10

@@ -21,14 +21,14 @@ var swatch := Palette.WHITE ## Its current colour. The HUD scores flash along wi
 func count_up(base: int, multiplier: int) -> void:
 	text = "%d" % base
 	show()
-	await get_tree().create_timer(0.5).timeout
+	await get_tree().create_timer(0.5, false).timeout
 	for i in multiplier:
 		text = "%d x %d" % [base, i + 1]
 		play_blip(1.0 + i * 0.2)
 		Hud.hop(self)
 		life_counted.emit()
-		await get_tree().create_timer(0.4).timeout
-	await get_tree().create_timer(0.25).timeout
+		await get_tree().create_timer(0.4, false).timeout
+	await get_tree().create_timer(0.25, false).timeout
 
 	var total := base * multiplier
 	if total > base:
@@ -40,12 +40,12 @@ func count_up(base: int, multiplier: int) -> void:
 func count_final(banked: int, stage: int) -> void:
 	text = "%d" % banked
 	show()
-	await get_tree().create_timer(0.5).timeout
+	await get_tree().create_timer(0.5, false).timeout
 	if banked > 0 and stage > 0:
 		text = "%d + %d" % [banked, stage]
 		play_blip(1.0)
 		Hud.hop(self)
-		await get_tree().create_timer(0.8).timeout # time to read it
+		await get_tree().create_timer(0.8, false).timeout # time to read it
 	if stage > 0:
 		await race(banked, banked + stage)
 

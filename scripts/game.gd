@@ -16,6 +16,7 @@ const GROUP_KILL_NOTES: Array[int] = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 
 const SHAKE_RATE := 30.0 ## Shake positions per second.
 const SETTLE_FRAMES := 5 ## Frames of black before the first stage starts, while the game finishes loading.
 const HIT_PAUSE := 0.1 ## Seconds the action nearly freezes when the player is hit.
+const DEATH_PAUSE := 0.5 ## Same, when the boss dies or the player loses their last life.
 const ALARM_BEATS := 2 ## The low health alarm sounds every this many beats of the music.
 const ALARM_GAP := 0.25 ## Least seconds between alarms, so the music looping can't double one up.
 const DEFAULT_BPM := 160.0 ## For music with no BPM in its import settings.
@@ -32,6 +33,7 @@ var level_index := 0
 var alarm_on := false ## The boss is nearly dead.
 var boss_wrecked := false ## The boss is falling apart, but hasn't blown up yet.
 var alarm_step := -1 ## Which alarm slot of the music we're in.
+var pauses := 0 ## Hit pauses so far, so an older one can't cut a newer one short.
 var shake := 0.0 ## Seconds of screen shake left.
 var shake_length := 1.0
 var shake_size := 0.0 ## In pixels.
@@ -63,6 +65,8 @@ func _ready() -> void:
 	blackout.black()
 	for i in SETTLE_FRAMES:
 		await get_tree().process_frame
+	while get_tree().paused:
+		await get_tree().process_frame
 	start_level()
 	blackout.fade_in()
 
@@ -89,11 +93,14 @@ func shake_screen(pixels: float, seconds: float) -> void:
 	shake = seconds
 
 
-## A very short freeze that gives a hit some weight.
-func hit_pause() -> void:
+## A short freeze that gives a hit (or a death) some weight.
+func hit_pause(seconds := HIT_PAUSE) -> void:
+	pauses += 1
+	var id := pauses
 	Engine.time_scale = 0.05
-	await get_tree().create_timer(HIT_PAUSE, true, false, true).timeout
-	Engine.time_scale = 1.0
+	await get_tree().create_timer(seconds, false, false, true).timeout
+	if id == pauses:
+		Engine.time_scale = 1.0
 
 
 ## The boss is on its last legs: sound the alarm until it (or the player) is done for.
@@ -162,7 +169,7 @@ func next_level() -> void:
 	tally.hide()
 	for group in ["enemies", "enemy_bullets", "player_bullets", "powerups"]:
 		get_tree().call_group(group, "queue_free")
-	var black := get_tree().create_timer(blackout_time)
+	var black := get_tree().create_timer(blackout_time, false)
 	await mode7.reset()
 	if black.time_left > 0.0:
 		await black.timeout
@@ -270,7 +277,7 @@ func _on_player_hit_taken() -> void:
 	update_hud()
 	hud.show_life_lost()
 	shake_screen(6.0, 0.35)
-	hit_pause()
+	hit_pause(DEATH_PAUSE if lives <= 0 else HIT_PAUSE)
 	if lives <= 0:
 		run_game_over()
 
@@ -286,7 +293,7 @@ func run_game_over() -> void:
 	await tally.count_final(banked_score, stage_score)
 	# Shots still in the air can score during the count, so read the total again.
 	tally.show_total(banked_score + stage_score, "FINAL SCORE")
-	await get_tree().create_timer(0.6).timeout
+	await get_tree().create_timer(0.6, false).timeout
 	hud.show_retry()
 	can_retry = true
 
@@ -310,12 +317,13 @@ func boss_defeated() -> void:
 	get_tree().call_group("enemy_bullets", "fizzle")
 	music.stop()
 	boss_wrecked = true
+	hit_pause(DEATH_PAUSE)
 
 
 ## Stage clear theme while the ship flies off and the ground stops.
 func stage_clear() -> void:
 	stage_cleared = true
-	while boss_wrecked or explode_sfx.playing: # let the boom finish first
+	while boss_wrecked or explode_sfx.playing or get_tree().paused: # let the boom finish first (it counts as stopped while paused)
 		await get_tree().process_frame
 	music.stream = STAGE_CLEAR
 	music.play()
@@ -325,7 +333,7 @@ func stage_clear() -> void:
 	await tally_lives()
 	if level_index + 1 >= levels.size():
 		return # that was the last stage
-	await get_tree().create_timer(1.5).timeout # time to read the total
+	await get_tree().create_timer(1.5, false).timeout # time to read the total
 	if music.playing:
 		await music.finished
 	next_level()
@@ -335,7 +343,7 @@ func stage_clear() -> void:
 func tally_lives() -> void:
 	if lives <= 1:
 		return
-	await get_tree().create_timer(2.5).timeout
+	await get_tree().create_timer(2.5, false).timeout
 	var base := stage_score
 	var multiplier := lives # extra lives earned during the tally don't count
 	stage_score = base * multiplier
