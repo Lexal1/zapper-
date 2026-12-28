@@ -669,8 +669,8 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("ui_cancel"):
 		stop_test()
-	elif game.can_retry and event.is_action_pressed("2"):
-		start_test(testing_wave) # the game's own retry would load its normal stages
+	elif event.is_action_pressed("reset") or (game.can_retry and event.is_action_pressed("2")):
+		start_test(testing_wave) # the game's own reset and retry would load its normal stages
 	else:
 		return
 	get_viewport().set_input_as_handled()

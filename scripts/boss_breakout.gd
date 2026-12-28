@@ -6,7 +6,7 @@ extends Boss
 enum Stage { ENTER, SERVE, PLAY, LOST, EXPLODE }
 
 const BAR := preload("res://scenes/enemies/breakout_bar.tscn")
-const OUTLINES := { Palette.CYAN: Palette.INDIGO } ## Bar colours that get an outline of their own, instead of a darker shade.
+const OUTLINES := { Palette.CYAN: Palette.INDIGO, Palette.LIME: Palette.SEA_GREEN} ## Bar colours that get an outline of their own, instead of a darker shade.
 const SHOT_WIDTH := 26.0 ## A shot this far off the middle of the ball knocks it away at the full angle.
 const KNOCK_GAP := 0.6 ## Least seconds between knocks from shots, so rapid fire can't pin it to the ceiling.
 const MAX_MISSES := 4 ## Knocks in a row without breaking a bar before the aim help steps in early.
